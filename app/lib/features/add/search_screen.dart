@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/format.dart';
 import '../../widgets/states.dart';
@@ -32,7 +33,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Search the catalog')),
+    appBar: AppBar(title: Text(context.l10n.searchCatalog)),
     body: Column(
       children: [
         Padding(
@@ -42,9 +43,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             autofocus: widget.initial.isEmpty,
             textInputAction: TextInputAction.search,
             onSubmitted: (q) => setState(() => _q = q.trim()),
-            decoration: const InputDecoration(
-              hintText: 'Title, author or ISBN',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: context.l10n.searchHint,
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
         ),
@@ -54,14 +55,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   );
 
   Widget _results() {
+    final l10n = context.l10n;
     final manual = OutlinedButton(
       onPressed: () => context.push('/add'),
-      child: const Text('Type it in instead'),
+      child: Text(l10n.typeInInstead),
     );
     if (_q.isEmpty) {
       return EmptyState(
-        title: 'Find a book',
-        message: 'Results come from Open Library.',
+        title: l10n.findBook,
+        message: l10n.resultsSource,
         action: manual,
       );
     }
@@ -70,8 +72,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       onRetry: () => ref.invalidate(searchProvider(_q)),
       builder: (results) => results.isEmpty
           ? EmptyState(
-              title: 'No match',
-              message: 'Open Library does not know this one.',
+              title: l10n.noMatch,
+              message: l10n.noMatchMessage,
               action: manual,
             )
           : ListView.separated(
@@ -121,7 +123,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
-                      authorsText(result.authors),
+                      authorsText(context.l10n, result.authors),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall,
@@ -134,7 +136,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ])
                           if (part != null && part.isNotEmpty) part,
                         if (result.totalPage case final pages?)
-                          plural(pages, 'page'),
+                          context.l10n.pageCount(pages),
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

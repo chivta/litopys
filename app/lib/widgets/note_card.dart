@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'actions.dart';
 import 'dog_ear.dart';
-import 'format.dart';
 
 const _quoteBar = 3.0;
 const _previewLines = 8;
@@ -71,8 +71,9 @@ class NoteCard extends ConsumerWidget {
                       child: Text(
                         [
                           if (showBook) note.bookTitle,
-                          if (note.page case final page?) 'p. $page',
-                          dayFormat.format(note.createdAt),
+                          if (note.page case final page?)
+                            context.l10n.pageShort(page),
+                          context.l10n.day(note.createdAt),
                         ].join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -80,7 +81,9 @@ class NoteCard extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: note.liked ? 'Unlike' : 'Like',
+                      tooltip: note.liked
+                          ? context.l10n.unlike
+                          : context.l10n.like,
                       onPressed: () => runAction(
                         context,
                         ref,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/api.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/states.dart';
 import 'book_results.dart';
 
@@ -26,9 +27,9 @@ class FilteredScreen extends StatelessWidget {
         wishlist: null,
         sort: BookSort.title,
       ),
-      empty: const EmptyState(
-        title: 'Nothing here yet',
-        message: 'Open a book to add it.',
+      empty: EmptyState(
+        title: context.l10n.nothingHere,
+        message: context.l10n.openBookToAdd,
       ),
     ),
   );

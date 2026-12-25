@@ -3,6 +3,7 @@ import 'package:litopys/api/providers.dart';
 import 'package:litopys/main.dart';
 import 'package:litopys/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,11 +14,37 @@ const _screen = Size(1080, 2340);
 const _pixelRatio = 2.625;
 const Connection _connection = (url: 'http://litopys.test', token: 'token');
 
+/// Loads the bundled fonts, so text takes the width it has on a phone.
+Future<void> loadFonts() async {
+  for (final MapEntry(key: family, value: files) in {
+    'Inter': [
+      '400',
+      '500',
+      '600',
+      '700',
+    ].map((w) => 'assets/fonts/Inter-$w.ttf'),
+    'Literata': [
+      '500',
+      '600',
+      '700',
+    ].map((w) => 'assets/fonts/Literata-$w.ttf'),
+    'MaterialIcons': ['fonts/MaterialIcons-Regular.otf'],
+  }.entries) {
+    final loader = FontLoader(family);
+    for (final file in files) {
+      loader.addFont(rootBundle.load(file));
+    }
+    await loader.load();
+  }
+}
+
 /// Opens [location] of the whole app on a Galaxy M31 sized screen.
 Future<void> openApp(
   WidgetTester tester,
   String location, {
   Map<String, Object>? routes,
+  String? language,
+  Map<String, Object> saved = const {},
 }) async {
   tester.view.physicalSize = _screen;
   tester.view.devicePixelRatio = _pixelRatio;
@@ -25,6 +52,8 @@ Future<void> openApp(
   SharedPreferences.setMockInitialValues({
     'serverUrl': _connection.url,
     'apiToken': _connection.token,
+    'language': ?language,
+    ...saved,
   });
   final container = ProviderContainer.test(
     retry: (_, _) => null,

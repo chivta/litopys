@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/dog_ear.dart';
@@ -48,8 +49,8 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     if (!mounted) return;
     final entered = await promptText(
       context,
-      title: 'Where did you stop?',
-      label: 'Current page, percent or chapter (optional)',
+      title: context.l10n.whereStopped,
+      label: context.l10n.stoppedAtLabel,
       keyboard: TextInputType.number,
     );
     if (entered == null) {
@@ -78,9 +79,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     final notifier = ref.read(timerProvider.notifier);
     final sure = await confirm(
       context,
-      title: 'Discard this session?',
-      message: 'The time will not be saved.',
-      action: 'Discard',
+      title: context.l10n.discardTitle,
+      message: context.l10n.discardMessage,
+      action: context.l10n.discard,
     );
     if (!sure || !mounted) return;
     context.pop();
@@ -91,13 +92,14 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
   Widget build(BuildContext context) {
     final timer = ref.watch(timerProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Palette.aubergine,
       appBar: AppBar(
         backgroundColor: Palette.aubergine,
         foregroundColor: Palette.paper,
         leading: IconButton(
-          tooltip: 'Keep running in the background',
+          tooltip: l10n.keepRunning,
           onPressed: context.pop,
           icon: const Icon(Icons.keyboard_arrow_down),
         ),
@@ -141,7 +143,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                                 ),
                                 const SizedBox(height: Space.s),
                                 Text(
-                                  timer.paused ? 'Paused' : 'Reading',
+                                  timer.paused
+                                      ? l10n.statusPaused
+                                      : l10n.statusReading,
                                   style: text.labelLarge?.copyWith(
                                     color: Palette.muted,
                                   ),
@@ -160,11 +164,11 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                               foregroundColor: Palette.paper,
                             ),
                             onPressed: _finishing ? null : _discard,
-                            child: const Text('Discard'),
+                            child: Text(l10n.discard),
                           ),
                         ),
                         IconButton.filled(
-                          tooltip: timer.paused ? 'Resume' : 'Pause',
+                          tooltip: timer.paused ? l10n.resume : l10n.pause,
                           style: IconButton.styleFrom(
                             backgroundColor: Palette.apricot,
                             foregroundColor: Palette.ink,
@@ -192,7 +196,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                               foregroundColor: Palette.paper,
                             ),
                             onPressed: _finishing ? null : () => _finish(timer),
-                            child: const Text('Finish'),
+                            child: Text(l10n.finish),
                           ),
                         ),
                       ],

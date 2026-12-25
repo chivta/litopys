@@ -1,16 +1,15 @@
 typedef Json = Map<String, dynamic>;
 
 enum ReadStatus {
-  notStarted('NOT_STARTED', 'Not started'),
-  reading('READING', 'Reading'),
-  pause('PAUSE', 'Paused'),
-  done('DONE', 'Done'),
-  giveUp('GIVE_UP', 'Given up');
+  notStarted('NOT_STARTED'),
+  reading('READING'),
+  pause('PAUSE'),
+  done('DONE'),
+  giveUp('GIVE_UP');
 
-  const ReadStatus(this.wire, this.label);
+  const ReadStatus(this.wire);
 
   final String wire;
-  final String label;
 
   bool get isFinished => this == done || this == giveUp;
 
@@ -19,55 +18,41 @@ enum ReadStatus {
 }
 
 enum PageType {
-  page('PAGE', 'Page', 'Pages'),
-  percent('PERCENT', 'Percent', 'Percent'),
-  chapter('CHAPTER', 'Chapter', 'Chapters');
+  page('PAGE'),
+  percent('PERCENT'),
+  chapter('CHAPTER');
 
-  const PageType(this.wire, this.label, this.plural);
+  const PageType(this.wire);
 
   final String wire;
-  final String label;
-  final String plural;
 
   static PageType parse(String wire) =>
       values.firstWhere((v) => v.wire == wire);
 }
 
 enum BookType {
-  paperBook('Paperback'),
-  hardCover('Hardcover'),
-  pocketBook('Pocket book'),
-  eBook('E-book'),
-  audioBook('Audiobook');
-
-  const BookType(this.label);
-
-  final String label;
+  paperBook,
+  hardCover,
+  pocketBook,
+  eBook,
+  audioBook;
 
   static BookType parse(String wire) => values.byName(wire);
 }
 
 enum NoteType {
-  quote('QUOTE', 'Quote'),
-  thought('THOUGHT', 'Thought');
+  quote('QUOTE'),
+  thought('THOUGHT');
 
-  const NoteType(this.wire, this.label);
+  const NoteType(this.wire);
 
   final String wire;
-  final String label;
 
   static NoteType parse(String wire) =>
       values.firstWhere((v) => v.wire == wire);
 }
 
-enum GoalCondition {
-  page('pages'),
-  minute('minutes');
-
-  const GoalCondition(this.unit);
-
-  final String unit;
-}
+enum GoalCondition { page, minute }
 
 DateTime _time(num ms) => DateTime.fromMillisecondsSinceEpoch(ms.toInt());
 
@@ -460,12 +445,12 @@ class Stats {
       ),
       stars = _list(
         j['stars'],
-        (s) => (label: '${s['star']}', count: s['count'] as int),
+        (s) => (star: s['star'] as num, count: s['count'] as int),
       ),
       bookTypes = _list(
         j['bookTypes'],
         (t) => (
-          label: BookType.parse(t['type'] as String).label,
+          type: BookType.parse(t['type'] as String),
           count: t['count'] as int,
         ),
       );
@@ -480,8 +465,8 @@ class Stats {
   final List<MonthStats> months;
   final List<Count> topTags;
   final List<Count> topAuthors;
-  final List<Count> stars;
-  final List<Count> bookTypes;
+  final List<({num star, int count})> stars;
+  final List<({BookType type, int count})> bookTypes;
 }
 
 class ImportResult {

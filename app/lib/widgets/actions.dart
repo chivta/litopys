@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api.dart';
 import '../api/providers.dart';
+import '../l10n/l10n.dart';
+import 'format.dart';
 
 /// Runs a write against the server, reloads the screens and reports failure.
 Future<bool> runAction(
@@ -11,6 +13,7 @@ Future<bool> runAction(
   Future<void> Function(Api api) action,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final api = ref.read(apiProvider);
   final revision = ref.read(revisionProvider.notifier);
   try {
@@ -18,7 +21,7 @@ Future<bool> runAction(
     revision.bump();
     return true;
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(errorText(error))));
+    messenger.showSnackBar(SnackBar(content: Text(errorText(l10n, error))));
     return false;
   }
 }
@@ -37,7 +40,7 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -116,9 +119,9 @@ class _PromptDialogState extends State<_PromptDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.cancel),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Save')),
+      FilledButton(onPressed: _submit, child: Text(context.l10n.save)),
     ],
   );
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'actions.dart';
 
@@ -20,16 +21,19 @@ Future<void> editDailyGoal(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
-        title: const Text('Daily goal'),
+        title: Text(context.l10n.dailyGoal),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SegmentedButton<GoalCondition>(
-              segments: const [
-                ButtonSegment(value: GoalCondition.page, label: Text('Pages')),
+              segments: [
+                ButtonSegment(
+                  value: GoalCondition.page,
+                  label: Text(context.l10n.pages),
+                ),
                 ButtonSegment(
                   value: GoalCondition.minute,
-                  label: Text('Minutes'),
+                  label: Text(context.l10n.minutesLabel),
                 ),
               ],
               selected: {condition},
@@ -39,7 +43,11 @@ Future<void> editDailyGoal(
             TextField(
               controller: target,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: '${condition.unit} a day'),
+              decoration: InputDecoration(
+                labelText: condition == GoalCondition.page
+                    ? context.l10n.pagesADayField
+                    : context.l10n.minutesADayField,
+              ),
             ),
           ],
         ),
@@ -47,11 +55,11 @@ Future<void> editDailyGoal(
           if (current != null)
             TextButton(
               onPressed: () => Navigator.pop(context, (goal: null)),
-              child: const Text('Remove'),
+              child: Text(context.l10n.remove),
             ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -59,7 +67,7 @@ Future<void> editDailyGoal(
               if (value == null || value <= 0) return;
               Navigator.pop(context, (goal: DailyGoal(condition, value)));
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -78,8 +86,8 @@ Future<void> editYearlyGoal(
 ) async {
   final entered = await promptText(
     context,
-    title: 'Goal for $year',
-    label: 'Books to finish',
+    title: context.l10n.goalForYear(year),
+    label: context.l10n.booksToFinish,
     initial: current?.toString() ?? '',
     keyboard: TextInputType.number,
   );

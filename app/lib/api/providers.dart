@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +8,7 @@ import 'models.dart';
 
 const _urlKey = 'serverUrl';
 const _tokenKey = 'apiToken';
+const _languageKey = 'language';
 
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('overridden at startup'),
@@ -30,6 +33,24 @@ class ConnectionNotifier extends Notifier<Connection?> {
 
 final connectionProvider = NotifierProvider<ConnectionNotifier, Connection?>(
   ConnectionNotifier.new,
+);
+
+/// The chosen interface language, or null to follow the phone.
+class LanguageNotifier extends Notifier<Locale?> {
+  @override
+  Locale? build() {
+    final code = ref.watch(prefsProvider).getString(_languageKey);
+    return code == null ? null : Locale(code);
+  }
+
+  Future<void> save(Locale locale) async {
+    await ref.read(prefsProvider).setString(_languageKey, locale.languageCode);
+    state = locale;
+  }
+}
+
+final languageProvider = NotifierProvider<LanguageNotifier, Locale?>(
+  LanguageNotifier.new,
 );
 
 final apiProvider = Provider<Api>((ref) => Api(ref.watch(connectionProvider)!));

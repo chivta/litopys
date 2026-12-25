@@ -1,8 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:litopys/api/providers.dart';
+import 'package:litopys/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_harness.dart';
 import 'fixtures.dart';
+import 'screen_walk.dart';
 
 /// Scrolls the page down until [finder] is built and on screen.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
@@ -15,6 +20,57 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  setUpAll(loadFonts);
+
+  for (final language in ['en', 'uk']) {
+    testWidgets('Every screen fits a phone in $language', (tester) async {
+      await walkScreens(tester, language);
+    });
+  }
+
+  test('Ukrainian counts take the right plural form', () {
+    final uk = lookupAppLocalizations(const Locale('uk'));
+    expect([1, 2, 5, 11, 21].map(uk.bookCount), [
+      '1 книга',
+      '2 книги',
+      '5 книг',
+      '11 книг',
+      '21 книга',
+    ]);
+    expect([1, 2, 5, 11, 21].map(uk.pageCount), [
+      '1 сторінка',
+      '2 сторінки',
+      '5 сторінок',
+      '11 сторінок',
+      '21 сторінка',
+    ]);
+    expect([1, 2, 5, 11, 21].map(uk.dayCount), [
+      '1 день',
+      '2 дні',
+      '5 днів',
+      '11 днів',
+      '21 день',
+    ]);
+  });
+
+  testWidgets('Switching the language changes the text and is remembered', (
+    tester,
+  ) async {
+    await openApp(tester, '/settings');
+    expect(find.text('Server'), findsOneWidget);
+    await tester.tap(find.text('Українська'));
+    await tester.pumpAndSettle();
+    expect(find.text('Server'), findsNothing);
+    expect(find.text('Сервер'), findsOneWidget);
+
+    final restarted = ProviderContainer.test(
+      overrides: [
+        prefsProvider.overrideWithValue(await SharedPreferences.getInstance()),
+      ],
+    );
+    expect(restarted.read(languageProvider), const Locale('uk'));
+  });
+
   testWidgets('Home shows the goal, the streak and the shelves', (
     tester,
   ) async {

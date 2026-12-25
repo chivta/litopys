@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/actions.dart';
+import '../../widgets/format.dart';
 
 /// Edits [note], or writes a new one for [bookId].
 class NoteEditorScreen extends ConsumerStatefulWidget {
@@ -58,9 +60,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _delete(Note note) async {
     final sure = await confirm(
       context,
-      title: 'Delete note?',
-      message: 'This cannot be undone.',
-      action: 'Delete',
+      title: context.l10n.deleteNoteTitle,
+      message: context.l10n.cannotUndo,
+      action: context.l10n.delete,
     );
     if (!sure || !mounted) return;
     final ok = await runAction(context, ref, (api) => api.deleteNote(note.id));
@@ -70,13 +72,14 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final note = widget.note;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(note == null ? 'New note' : 'Note'),
+        title: Text(note == null ? l10n.newNote : l10n.note),
         actions: [
           if (note != null)
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l10n.delete,
               onPressed: () => _delete(note),
               icon: const Icon(Icons.delete_outline),
             ),
@@ -84,7 +87,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             padding: const EdgeInsets.only(right: Space.s),
             child: FilledButton(
               onPressed: _saving ? null : _save,
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ),
         ],
@@ -104,7 +107,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           SegmentedButton<NoteType>(
             segments: [
               for (final type in NoteType.values)
-                ButtonSegment(value: type, label: Text(type.label)),
+                ButtonSegment(
+                  value: type,
+                  label: Text(noteTypeLabel(l10n, type)),
+                ),
             ],
             selected: {_type},
             onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -118,15 +124,15 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               hintText: _type == NoteType.quote
-                  ? 'The line worth keeping'
-                  : 'What you are thinking',
+                  ? l10n.quoteHint
+                  : l10n.thoughtHint,
             ),
           ),
           const SizedBox(height: Space.m),
           TextField(
             controller: _page,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Page (optional)'),
+            decoration: InputDecoration(labelText: l10n.pageOptional),
           ),
         ],
       ),

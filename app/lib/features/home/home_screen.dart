@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/add_sheet.dart';
 import '../../widgets/book_cover.dart';
@@ -17,8 +17,6 @@ import '../timer/start_timer.dart';
 
 const _readingCoverWidth = 88.0;
 const _shelfCoverWidth = 96.0;
-final _headerDate = DateFormat('EEEE, d MMMM');
-final _weekday = DateFormat('E');
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -31,13 +29,16 @@ class HomeScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Litopys', style: text.headlineSmall),
-            Text(_headerDate.format(DateTime.now()), style: text.bodySmall),
+            Text(context.l10n.appName, style: text.headlineSmall),
+            Text(
+              capitalized(context.l10n.longDay(DateTime.now())),
+              style: text.bodySmall,
+            ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: context.l10n.settings,
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -67,6 +68,7 @@ class _HomeBody extends ConsumerWidget {
         home.paused.isEmpty &&
         home.givenUp.isEmpty &&
         home.upNext.isEmpty;
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
       children: [
@@ -75,32 +77,32 @@ class _HomeBody extends ConsumerWidget {
         _WeekStrip(home.week),
         if (empty)
           EmptyState(
-            title: 'Your shelf is empty',
-            message: 'Add the book you are reading and it shows up here.',
+            title: l10n.shelfEmptyTitle,
+            message: l10n.shelfEmptyMessage,
             action: FilledButton.icon(
               onPressed: () => showAddSheet(context),
               icon: const Icon(Icons.add),
-              label: const Text('Add a book'),
+              label: Text(l10n.addABook),
             ),
           ),
-        if (home.reading.isNotEmpty) const SectionTitle('Reading now'),
+        if (home.reading.isNotEmpty) SectionTitle(l10n.readingNow),
         for (final book in home.reading) ...[
           _ReadingCard(book),
           const SizedBox(height: Space.s),
         ],
         if (home.paused.isNotEmpty) ...[
-          const SectionTitle('Paused'),
+          SectionTitle(l10n.statusPaused),
           _Shelf(home.paused),
         ],
         if (home.givenUp.isNotEmpty) ...[
-          const SectionTitle('Given up'),
+          SectionTitle(l10n.statusGivenUp),
           _Shelf(home.givenUp),
         ],
         if (home.upNext.isNotEmpty) ...[
-          const SectionTitle('Up next'),
+          SectionTitle(l10n.upNext),
           _Shelf(home.upNext),
         ],
-        const SectionTitle('This year'),
+        SectionTitle(l10n.thisYear),
         _YearCard(home),
       ],
     );
@@ -118,7 +120,13 @@ class _TodayCard extends ConsumerWidget {
     final goal = home.dailyGoal;
     final byMinute = goal?.condition == GoalCondition.minute;
     final value = byMinute ? home.todayTime.inMinutes : home.todayPages;
-    final unit = byMinute ? 'minutes' : 'pages';
+    final l10n = context.l10n;
+    final goalText = switch (goal) {
+      null when byMinute => l10n.minutesReadUnit(value),
+      null => l10n.pagesReadUnit(value),
+      _ when byMinute => l10n.ofMinutesGoal(goal.target),
+      _ => l10n.ofPagesGoal(goal.target),
+    };
     final light = text.bodyMedium!.copyWith(
       color: Palette.paper,
       fontFeatures: tabular,
@@ -136,15 +144,14 @@ class _TodayCard extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Text('Today', style: light),
-                    const Spacer(),
+                    Expanded(child: Text(l10n.today, style: light)),
                     const Icon(
                       Icons.local_fire_department,
                       size: 20,
                       color: Palette.apricot,
                     ),
                     const SizedBox(width: Space.xs),
-                    Text('${home.streakDays}-day streak', style: light),
+                    Text(l10n.streak(home.streakDays), style: light),
                     const SizedBox(width: Space.m),
                   ],
                 ),
@@ -154,19 +161,14 @@ class _TodayCard extends ConsumerWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      numberFormat.format(value),
+                      formatNumber(l10n, value),
                       style: text.displayLarge!.copyWith(
                         color: Palette.paper,
                         fontFeatures: tabular,
                       ),
                     ),
                     const SizedBox(width: Space.s),
-                    Expanded(
-                      child: Text(
-                        goal == null ? '$unit read' : 'of ${goal.target} $unit',
-                        style: light,
-                      ),
-                    ),
+                    Expanded(child: Text(goalText, style: light)),
                   ],
                 ),
                 const SizedBox(height: Space.s),
@@ -182,10 +184,10 @@ class _TodayCard extends ConsumerWidget {
                 const SizedBox(height: Space.s),
                 Text(
                   goal == null
-                      ? 'Tap to set a daily goal'
+                      ? l10n.tapDailyGoal
                       : byMinute
-                      ? '${plural(home.todayPages, 'page')} read'
-                      : '${formatDuration(home.todayTime)} on the timer',
+                      ? l10n.pagesReadCount(home.todayPages)
+                      : l10n.onTimer(formatDuration(l10n, home.todayTime)),
                   style: light,
                 ),
               ],
@@ -206,6 +208,7 @@ class _WeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final today = DateUtils.dateOnly(DateTime.now());
+    final l10n = context.l10n;
     return Row(
       children: [
         for (final day in week)
@@ -213,9 +216,9 @@ class _WeekStrip extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.xs),
               child: Semantics(
-                label:
-                    '${_weekday.format(day.date)} '
-                    '${day.read ? 'read' : 'not read'}',
+                label: day.read
+                    ? l10n.weekdayRead(l10n.weekday(day.date))
+                    : l10n.weekdayNotRead(l10n.weekday(day.date)),
                 child: Column(
                   children: [
                     DogEar(
@@ -242,7 +245,7 @@ class _WeekStrip extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: Space.xs),
-                    Text(_weekday.format(day.date), style: text.labelSmall),
+                    Text(l10n.weekday(day.date), style: text.labelSmall),
                   ],
                 ),
               ),
@@ -273,7 +276,7 @@ class _ReadingCard extends ConsumerWidget {
                 children: [
                   BookCover.of(book, width: _readingCoverWidth),
                   const SizedBox(width: Space.m),
-                  Expanded(child: _summary(text)),
+                  Expanded(child: _summary(context.l10n, text)),
                 ],
               ),
               const SizedBox(height: Space.m),
@@ -283,7 +286,7 @@ class _ReadingCard extends ConsumerWidget {
                     child: FilledButton.tonalIcon(
                       onPressed: () => startTimer(context, ref, book),
                       icon: const Icon(Icons.timer_outlined),
-                      label: const Text('Start timer'),
+                      label: Text(context.l10n.startTimer),
                     ),
                   ),
                   const SizedBox(width: Space.s),
@@ -291,7 +294,7 @@ class _ReadingCard extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => context.push('/note', extra: book.id),
                       icon: const Icon(Icons.format_quote),
-                      label: const Text('Add note'),
+                      label: Text(context.l10n.addNote),
                     ),
                   ),
                 ],
@@ -303,7 +306,7 @@ class _ReadingCard extends ConsumerWidget {
     );
   }
 
-  Widget _summary(TextTheme text) => Column(
+  Widget _summary(AppLocalizations l10n, TextTheme text) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
@@ -313,7 +316,7 @@ class _ReadingCard extends ConsumerWidget {
         style: text.titleMedium,
       ),
       Text(
-        authorsText(book.authors),
+        authorsText(l10n, book.authors),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: text.bodySmall,
@@ -329,7 +332,7 @@ class _ReadingCard extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              positionText(book, book.currentPage),
+              positionText(l10n, book, book.currentPage),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall?.copyWith(fontFeatures: tabular),
@@ -345,9 +348,9 @@ class _ReadingCard extends ConsumerWidget {
       const SizedBox(height: Space.s),
       Text(
         [
-          'Day ${book.readingDay}',
+          l10n.readingDay(book.readingDay),
           if (book.remaining case final left?)
-            'about ${formatDuration(left)} left',
+            l10n.aboutLeftShort(formatDuration(l10n, left)),
         ].join(' · '),
         style: text.labelMedium?.copyWith(
           color: Palette.aubergine,
@@ -406,6 +409,7 @@ class _YearCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final target = home.yearTarget;
+    final l10n = context.l10n;
     return Card(
       child: InkWell(
         onTap: () => editYearlyGoal(context, ref, home.year, target),
@@ -426,8 +430,8 @@ class _YearCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       target == null
-                          ? 'finished in ${home.year}'
-                          : 'of $target books in ${home.year}',
+                          ? l10n.finishedIn(home.yearDone, home.year)
+                          : l10n.ofBooksInYear(target, home.year),
                       style: text.bodyMedium,
                     ),
                   ),
@@ -435,7 +439,7 @@ class _YearCard extends ConsumerWidget {
               ),
               const SizedBox(height: Space.s),
               if (target == null)
-                Text('Tap to set a yearly goal', style: text.bodySmall)
+                Text(l10n.tapYearlyGoal, style: text.bodySmall)
               else
                 LinearProgressIndicator(
                   value: (home.yearDone / target).clamp(0, 1),

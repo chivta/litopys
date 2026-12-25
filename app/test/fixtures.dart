@@ -220,6 +220,28 @@ final library = <String, Object>{
   '/calendar': calendar,
   '/stats': stats,
   '/goals': {'daily': null, 'yearly': <Object>[]},
+  '/books/5': {
+    ...detail,
+    ...books[4],
+    'reads': [(detail['reads']! as List).last],
+    'notes': <Object>[],
+  },
+  '/tags': [
+    {'name': 'дуже-довгий-тег-про-сучасну-українську-прозу', 'bookCount': 21},
+    {'name': 'класика', 'bookCount': 2},
+  ],
+  '/series': [
+    {'id': 1, 'name': 'Українська класика', 'bookCount': 5},
+  ],
+  '/search': [
+    {
+      'title': longTitle,
+      'authors': ['Леся Українка'],
+      'publisher': 'А-ба-ба-га-ла-ма-га',
+      'publicationDate': '2019',
+      'totalPage': 400,
+    },
+  ],
   '/collections': [
     {
       'id': 1,

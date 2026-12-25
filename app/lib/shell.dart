@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'features/timer/timer_state.dart';
 import 'theme/theme.dart';
 
+import 'l10n/l10n.dart';
+
 class Shell extends ConsumerWidget {
   const Shell(this.shell, {super.key});
 
@@ -13,6 +15,7 @@ class Shell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final timer = ref.watch(timerProvider);
+    final l10n = context.l10n;
     return Scaffold(
       body: shell,
       bottomNavigationBar: Column(
@@ -32,7 +35,9 @@ class Shell extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: Text(timer.paused ? 'Timer paused' : 'Timer running'),
+                subtitle: Text(
+                  timer.paused ? l10n.timerPaused : l10n.timerRunning,
+                ),
                 trailing: const Icon(Icons.keyboard_arrow_up),
                 onTap: () => context.push('/timer'),
               ),
@@ -41,31 +46,31 @@ class Shell extends ConsumerWidget {
             selectedIndex: shell.currentIndex,
             onDestinationSelected: (i) =>
                 shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.navHome,
               ),
               NavigationDestination(
-                icon: Icon(Icons.collections_bookmark_outlined),
-                selectedIcon: Icon(Icons.collections_bookmark),
-                label: 'Library',
+                icon: const Icon(Icons.collections_bookmark_outlined),
+                selectedIcon: const Icon(Icons.collections_bookmark),
+                label: l10n.library,
               ),
               NavigationDestination(
-                icon: Icon(Icons.calendar_month_outlined),
-                selectedIcon: Icon(Icons.calendar_month),
-                label: 'Calendar',
+                icon: const Icon(Icons.calendar_month_outlined),
+                selectedIcon: const Icon(Icons.calendar_month),
+                label: l10n.calendar,
               ),
               NavigationDestination(
-                icon: Icon(Icons.format_quote_outlined),
-                selectedIcon: Icon(Icons.format_quote),
-                label: 'Notes',
+                icon: const Icon(Icons.format_quote_outlined),
+                selectedIcon: const Icon(Icons.format_quote),
+                label: l10n.notes,
               ),
               NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart),
-                label: 'Stats',
+                icon: const Icon(Icons.bar_chart_outlined),
+                selectedIcon: const Icon(Icons.bar_chart),
+                label: l10n.stats,
               ),
             ],
           ),

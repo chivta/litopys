@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'book_cover.dart';
 import 'format.dart';
@@ -25,6 +26,7 @@ class BookRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Card(
       child: InkWell(
         onTap: () => context.push('/book/${book.id}'),
@@ -47,7 +49,7 @@ class BookRow extends StatelessWidget {
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
-                      authorsText(book.authors),
+                      authorsText(l10n, book.authors),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall,
@@ -68,9 +70,9 @@ class BookRow extends StatelessWidget {
                           child: Text(
                             book.status == ReadStatus.reading ||
                                     book.status == ReadStatus.pause
-                                ? '${book.status.label} · '
+                                ? '${statusLabel(l10n, book.status)} · '
                                       '${percentText(book.progress)}'
-                                : book.status.label,
+                                : statusLabel(l10n, book.status),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.labelMedium?.copyWith(

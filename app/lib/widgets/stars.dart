@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 
 const maxStars = 5;
@@ -13,12 +14,13 @@ class Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$value of $maxStars stars',
+    label: context.l10n.starsSemantics(value, maxStars),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 1; i <= maxStars; i++)
           _star(
+            context,
             i,
             Icon(
               value >= i
@@ -34,10 +36,10 @@ class Stars extends StatelessWidget {
     ),
   );
 
-  Widget _star(int star, Widget icon) => onChanged == null
+  Widget _star(BuildContext context, int star, Widget icon) => onChanged == null
       ? icon
       : IconButton(
-          tooltip: 'Rate $star',
+          tooltip: context.l10n.rateStar(star),
           onPressed: () => onChanged!(star),
           icon: icon,
         );

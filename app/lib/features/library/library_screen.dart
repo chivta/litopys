@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../api/api.dart';
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/add_sheet.dart';
@@ -44,8 +45,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Future<void> _newCollection() async {
     final name = await promptText(
       context,
-      title: 'New collection',
-      label: 'Name',
+      title: context.l10n.newCollection,
+      label: context.l10n.name,
     );
     if (name == null || name.isEmpty || !mounted) return;
     await runAction(context, ref, (api) => api.addCollection(name));
@@ -54,22 +55,23 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     final onCollections = _tabs.index == _collectionsTab;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Library'),
+        title: Text(l10n.library),
         actions: [
           PopupMenuButton<BookSort>(
-            tooltip: 'Sort',
+            tooltip: l10n.sort,
             icon: const Icon(Icons.sort),
             initialValue: _sort,
             onSelected: (sort) => setState(() => _sort = sort),
             itemBuilder: (_) => [
               for (final sort in BookSort.values)
-                PopupMenuItem(value: sort, child: Text(sort.label)),
+                PopupMenuItem(value: sort, child: Text(sortLabel(l10n, sort))),
             ],
           ),
           IconButton(
-            tooltip: _grid ? 'Show as list' : 'Show as grid',
+            tooltip: _grid ? l10n.showList : l10n.showGrid,
             onPressed: () => setState(() => _grid = !_grid),
             icon: Icon(
               _grid ? Icons.view_agenda_outlined : Icons.grid_view_outlined,
@@ -79,11 +81,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         bottom: TabBar(
           controller: _tabs,
           labelPadding: const EdgeInsets.symmetric(horizontal: Space.xs),
-          tabs: const [
-            Tab(text: 'Books'),
-            Tab(text: 'Collections'),
-            Tab(text: 'Tags'),
-            Tab(text: 'Series'),
+          tabs: [
+            Tab(text: l10n.books),
+            Tab(text: l10n.collections),
+            Tab(text: l10n.tags),
+            Tab(text: l10n.seriesTab),
           ],
         ),
       ),
@@ -91,7 +93,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         heroTag: null,
         onPressed: onCollections ? _newCollection : () => showAddSheet(context),
         icon: const Icon(Icons.add),
-        label: Text(onCollections ? 'New collection' : 'Add book'),
+        label: Text(onCollections ? l10n.newCollection : l10n.addBook),
       ),
       body: TabBarView(
         controller: _tabs,
@@ -111,6 +113,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       sort: _sort,
     );
     final filtered = _status != null || _wishlist || query.q.isNotEmpty;
+    final l10n = context.l10n;
     return Column(
       children: [
         Padding(
@@ -120,12 +123,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             textInputAction: TextInputAction.search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Search your books',
+              hintText: l10n.searchBooks,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: l10n.clear,
                       onPressed: () => setState(_search.clear),
                       icon: const Icon(Icons.close),
                     ),
@@ -142,7 +145,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             spacing: Space.s,
             children: [
               ChoiceChip(
-                label: const Text('All'),
+                label: Text(l10n.all),
                 selected: _status == null && !_wishlist,
                 onSelected: (_) => setState(() {
                   _status = null;
@@ -157,7 +160,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 ReadStatus.giveUp,
               ])
                 ChoiceChip(
-                  label: Text(status.label),
+                  label: Text(statusLabel(l10n, status)),
                   selected: _status == status,
                   onSelected: (_) => setState(() {
                     _status = status;
@@ -165,7 +168,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   }),
                 ),
               ChoiceChip(
-                label: const Text('Wishlist'),
+                label: Text(l10n.wishlist),
                 selected: _wishlist,
                 onSelected: (_) => setState(() {
                   _status = null;
@@ -180,16 +183,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             query: query,
             grid: _grid,
             empty: filtered
-                ? const EmptyState(
-                    title: 'Nothing matches',
-                    message: 'Try another word or a different filter.',
+                ? EmptyState(
+                    title: l10n.nothingMatches,
+                    message: l10n.tryOtherFilter,
                   )
-                : const EmptyState(
-                    title: 'No books yet',
-                    message:
-                        'Add one from the catalog, its barcode '
-                        'or by hand.',
-                  ),
+                : EmptyState(title: l10n.noBooks, message: l10n.noBooksMessage),
           ),
         ),
       ],
@@ -200,11 +198,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     value: ref.watch(collectionsProvider),
     onRetry: () => ref.invalidate(collectionsProvider),
     builder: (collections) => collections.isEmpty
-        ? const EmptyState(
-            title: 'No collections',
-            message:
-                'Group books your own way: favourites, lent out, '
-                'summer reading.',
+        ? EmptyState(
+            title: context.l10n.noCollections,
+            message: context.l10n.noCollectionsMessage,
           )
         : ListView.separated(
             padding: const EdgeInsets.fromLTRB(
@@ -247,7 +243,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       style: text.titleMedium,
                     ),
                     Text(
-                      plural(collection.bookCount, 'book'),
+                      context.l10n.bookCount(collection.bookCount),
                       style: text.bodySmall,
                     ),
                   ],
@@ -264,16 +260,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   ),
                 ),
               PopupMenuButton<Future<void> Function()>(
-                tooltip: 'Collection options',
+                tooltip: context.l10n.collectionOptions,
                 onSelected: (action) => action(),
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: () => _renameCollection(collection),
-                    child: const Text('Rename'),
+                    child: Text(context.l10n.rename),
                   ),
                   PopupMenuItem(
                     value: () => _deleteCollection(collection),
-                    child: const Text('Delete'),
+                    child: Text(context.l10n.delete),
                   ),
                 ],
               ),
@@ -287,8 +283,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Future<void> _renameCollection(BookCollection collection) async {
     final name = await promptText(
       context,
-      title: 'Rename collection',
-      label: 'Name',
+      title: context.l10n.renameCollection,
+      label: context.l10n.name,
       initial: collection.name,
     );
     if (name == null || name.isEmpty || !mounted) return;
@@ -302,9 +298,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Future<void> _deleteCollection(BookCollection collection) async {
     final sure = await confirm(
       context,
-      title: 'Delete collection?',
-      message: 'The books stay in your library.',
-      action: 'Delete',
+      title: context.l10n.deleteCollectionTitle,
+      message: context.l10n.deleteCollectionMessage,
+      action: context.l10n.delete,
     );
     if (!sure || !mounted) return;
     await runAction(context, ref, (api) => api.deleteCollection(collection.id));
@@ -314,9 +310,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     value: ref.watch(tagsProvider),
     onRetry: () => ref.invalidate(tagsProvider),
     builder: (tags) => tags.isEmpty
-        ? const EmptyState(
-            title: 'No tags',
-            message: 'Tags you give a book are listed here.',
+        ? EmptyState(
+            title: context.l10n.noTags,
+            message: context.l10n.noTagsMessage,
           )
         : _groups([
             for (final tag in tags)
@@ -332,9 +328,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     value: ref.watch(seriesProvider),
     onRetry: () => ref.invalidate(seriesProvider),
     builder: (series) => series.isEmpty
-        ? const EmptyState(
-            title: 'No series',
-            message: 'Name a series on a book to collect its volumes.',
+        ? EmptyState(
+            title: context.l10n.noSeries,
+            message: context.l10n.noSeriesMessage,
           )
         : _groups([
             for (final one in series)
@@ -362,7 +358,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          trailing: Text(plural(group.count, 'book')),
+          trailing: Text(context.l10n.bookCount(group.count)),
           onTap: () => context.push(
             Uri(
               path: '/books',

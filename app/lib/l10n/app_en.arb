@@ -1,0 +1,700 @@
+{
+  "@@locale": "en",
+  "appName": "Litopys",
+  "languageEnglish": "English",
+  "languageUkrainian": "Українська",
+  "language": "Language",
+  "navHome": "Home",
+  "library": "Library",
+  "calendar": "Calendar",
+  "notes": "Notes",
+  "stats": "Stats",
+  "settings": "Settings",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saving": "Saving",
+  "delete": "Delete",
+  "remove": "Remove",
+  "done": "Done",
+  "edit": "Edit",
+  "clear": "Clear",
+  "required": "Required",
+  "loadFailed": "That did not load",
+  "tryAgain": "Try again",
+  "serverStatus": "The server answered {status}.",
+  "@serverStatus": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "serverUnreachable": "Can't reach the server.",
+  "unknownError": "Something went wrong: {error}",
+  "@unknownError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "statusNotStarted": "Not started",
+  "statusReading": "Reading",
+  "statusPaused": "Paused",
+  "statusDone": "Done",
+  "statusGivenUp": "Given up",
+  "typePaperback": "Paperback",
+  "typeHardcover": "Hardcover",
+  "typePocket": "Pocket book",
+  "typeEbook": "E-book",
+  "typeAudiobook": "Audiobook",
+  "pageTypePage": "Page",
+  "pageTypePercent": "Percent",
+  "pageTypeChapter": "Chapter",
+  "totalPages": "Total pages",
+  "totalChapters": "Total chapters",
+  "pageOfTotal": "Page of {total}",
+  "@pageOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterOfTotal": "Chapter of {total}",
+  "@chapterOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "positionPage": "Page {page} of {total}",
+  "@positionPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "positionChapter": "Chapter {page} of {total}",
+  "@positionChapter": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noteQuote": "Quote",
+  "noteThought": "Thought",
+  "sortUpdated": "Recently updated",
+  "sortTitle": "Title",
+  "sortAuthor": "Author",
+  "sortAdded": "Date added",
+  "sortRating": "Rating",
+  "day": "{date}",
+  "@day": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM yyyy",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "shortDay": "{date}",
+  "@shortDay": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "longDay": "{date}",
+  "@longDay": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE, d MMMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "monthTitle": "{date}",
+  "@monthTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "LLLL yyyy",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "monthLetter": "{date}",
+  "@monthLetter": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "LLLLL",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "weekday": "{date}",
+  "@weekday": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "E",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "seconds": "{s} s",
+  "@seconds": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes": "{min} min",
+  "@minutes": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{h} h {min} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownAuthor": "Unknown author",
+  "bookCount": "{count, plural, one{{count} book} other{{count} books}}",
+  "@bookCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteCount": "{count, plural, one{{count} note} other{{count} notes}}",
+  "@noteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "collectionCount": "{count, plural, one{{count} collection} other{{count} collections}}",
+  "@collectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pageCount": "{count, plural, one{{count} page} other{{count} pages}}",
+  "@pageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "chapterCount": "{count, plural, one{{count} chapter} other{{count} chapters}}",
+  "@chapterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dayCount": "{count, plural, one{{count} day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "addBook": "Add book",
+  "addABook": "Add a book",
+  "addNote": "Add note",
+  "startTimer": "Start timer",
+  "shelfEmptyTitle": "Your shelf is empty",
+  "shelfEmptyMessage": "Add the book you are reading and it shows up here.",
+  "readingNow": "Reading now",
+  "upNext": "Up next",
+  "thisYear": "This year",
+  "today": "Today",
+  "streak": "{count}-day streak",
+  "@streak": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pagesReadUnit": "{count, plural, one{page read} other{pages read}}",
+  "@pagesReadUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesReadUnit": "{count, plural, one{minute read} other{minutes read}}",
+  "@minutesReadUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ofPagesGoal": "{count, plural, one{of {count} page} other{of {count} pages}}",
+  "@ofPagesGoal": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ofMinutesGoal": "{count, plural, one{of {count} minute} other{of {count} minutes}}",
+  "@ofMinutesGoal": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pagesReadCount": "{count, plural, one{{count} page read} other{{count} pages read}}",
+  "@pagesReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "onTimer": "{duration} on the timer",
+  "@onTimer": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "onTimerLabel": "on the timer",
+  "tapDailyGoal": "Tap to set a daily goal",
+  "weekdayRead": "{day} read",
+  "@weekdayRead": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayNotRead": "{day} not read",
+  "@weekdayNotRead": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "readingDay": "Day {day}",
+  "@readingDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutLeftShort": "about {duration} left",
+  "@aboutLeftShort": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLeft": "About {duration} left",
+  "@aboutLeft": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedIn": "finished in {year}",
+  "@finishedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "ofBooksInYear": "{count, plural, one{of {count} book in {year}} other{of {count} books in {year}}}",
+  "@ofBooksInYear": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "tapYearlyGoal": "Tap to set a yearly goal",
+  "deleteBookTitle": "Delete this book?",
+  "deleteBookMessage": "Its reading history and notes go with it.",
+  "collections": "Collections",
+  "deleteBook": "Delete book",
+  "whereNow": "Where are you now?",
+  "yourThoughts": "Your thoughts on it",
+  "deleteReadTitle": "Delete this read?",
+  "deleteReadMessage": "Its progress and timer sessions go with it.",
+  "translatedBy": "Translated by {names}",
+  "@translatedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "yourRating": "Your rating",
+  "addComment": "Add a comment",
+  "editComment": "Edit comment",
+  "bookNotesEmpty": "Quotes and thoughts from this book go here.",
+  "reads": "Reads",
+  "about": "About",
+  "timeRead": "{duration} read",
+  "@timeRead": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesPerMinute": "{speed} pages/min",
+  "@pagesPerMinute": {
+    "placeholders": {
+      "speed": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "updateProgress": "Update progress",
+  "timer": "Timer",
+  "startReading": "Start reading",
+  "readAgain": "Read again",
+  "changeStatus": "Change status",
+  "readingLog": "Reading log",
+  "showLess": "Show less",
+  "showAll": "Show all {count}",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readTitle": "Read {nth} · {status}",
+  "@readTitle": {
+    "placeholders": {
+      "nth": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "now": "now",
+  "readOptions": "Read options",
+  "changeStartDate": "Change start date",
+  "changeEndDate": "Change end date",
+  "deleteRead": "Delete read",
+  "details": "Details",
+  "publisher": "Publisher",
+  "published": "Published",
+  "bookLanguage": "Language",
+  "isbn": "ISBN",
+  "link": "Link",
+  "copy": "Copy",
+  "onShelf": "On your shelf",
+  "wishlist": "Wishlist",
+  "yes": "Yes",
+  "newBook": "New book",
+  "editBook": "Edit book",
+  "title": "Title",
+  "titleRequired": "A book needs a title",
+  "authorsField": "Authors, comma separated",
+  "translatorsField": "Translators, comma separated",
+  "format": "Format",
+  "trackBy": "Track progress by",
+  "paperPages": "Pages in the paper edition",
+  "chooseCover": "Choose a cover image",
+  "coverChosen": "Cover chosen",
+  "ownCopy": "I own a copy",
+  "onWishlist": "On my wishlist",
+  "series": "Series",
+  "seriesNumber": "Number in series",
+  "tagsField": "Tags, comma separated",
+  "description": "Description",
+  "noCollections": "No collections",
+  "noCollectionsSheet": "Create one in the Library first.",
+  "noCollectionsMessage": "Group books your own way: favourites, lent out, summer reading.",
+  "nothingHere": "Nothing here yet",
+  "openBookToAdd": "Open a book to add it.",
+  "newCollection": "New collection",
+  "name": "Name",
+  "sort": "Sort",
+  "showList": "Show as list",
+  "showGrid": "Show as grid",
+  "books": "Books",
+  "tags": "Tags",
+  "seriesTab": "Series",
+  "searchBooks": "Search your books",
+  "all": "All",
+  "nothingMatches": "Nothing matches",
+  "tryOtherFilter": "Try another word or a different filter.",
+  "noBooks": "No books yet",
+  "noBooksMessage": "Add one from the catalog, its barcode or by hand.",
+  "collectionOptions": "Collection options",
+  "rename": "Rename",
+  "renameCollection": "Rename collection",
+  "deleteCollectionTitle": "Delete collection?",
+  "deleteCollectionMessage": "The books stay in your library.",
+  "noTags": "No tags",
+  "noTagsMessage": "Tags you give a book are listed here.",
+  "noSeries": "No series",
+  "noSeriesMessage": "Name a series on a book to collect its volumes.",
+  "searchCatalog": "Search the catalog",
+  "scanBarcode": "Scan a barcode",
+  "typeIn": "Type it in",
+  "cameraUnavailable": "The camera is not available. Allow camera access in Android settings, or search by ISBN.",
+  "scanHint": "Point the camera at the ISBN barcode on the back cover.",
+  "searchHint": "Title, author or ISBN",
+  "typeInInstead": "Type it in instead",
+  "findBook": "Find a book",
+  "resultsSource": "Results come from Open Library.",
+  "noMatch": "No match",
+  "noMatchMessage": "Open Library does not know this one.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "noReadingMonth": "No reading logged this month.",
+  "daysWithBook": "{count, plural, one{{count} day with a book} other{{count} days with a book}}",
+  "@daysWithBook": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "booksFinished": "{count, plural, one{{count} book finished} other{{count} books finished}}",
+  "@booksFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newNote": "New note",
+  "note": "Note",
+  "deleteNoteTitle": "Delete note?",
+  "cannotUndo": "This cannot be undone.",
+  "quoteHint": "The line worth keeping",
+  "thoughtHint": "What you are thinking",
+  "pageOptional": "Page (optional)",
+  "pageShort": "p. {page}",
+  "@pageShort": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "unlike": "Unlike",
+  "like": "Like",
+  "showAllNotes": "Show all notes",
+  "showLiked": "Show liked only",
+  "searchNotes": "Search quotes and thoughts",
+  "tryOtherNotes": "Try another word, or show all notes.",
+  "noNotes": "No notes yet",
+  "noNotesMessage": "Open a book and keep a quote or a thought.",
+  "measureBooks": "Books",
+  "measurePages": "Pages",
+  "measureHours": "Hours",
+  "statBooksFinished": "{count, plural, one{book finished} other{books finished}}",
+  "@statBooksFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statPages": "{count, plural, one{page} other{pages}}",
+  "@statPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "averageRating": "average rating",
+  "longestStreak": "longest streak",
+  "monthByMonth": "Month by month",
+  "topTags": "Top tags",
+  "topAuthors": "Top authors",
+  "ratings": "Ratings",
+  "formats": "Formats",
+  "rating": "{star}",
+  "@rating": {
+    "placeholders": {
+      "star": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "server": "Server",
+  "changeServer": "Change address or token",
+  "goals": "Goals",
+  "import": "Import",
+  "importBackup": "Import a backup",
+  "importing": "Importing, this can take a minute",
+  "pickBackup": "Pick a .bookmory backup file",
+  "backupImported": "Backup imported",
+  "importSummary": "{books}, {notes} and {collections} added. {skipped} already there.",
+  "@importSummary": {
+    "placeholders": {
+      "books": {
+        "type": "String"
+      },
+      "notes": {
+        "type": "String"
+      },
+      "collections": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyGoal": "Daily goal",
+  "notSet": "Not set",
+  "booksInYear": "Books in {year}",
+  "@booksInYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesADay": "{count, plural, one{{count} page a day} other{{count} pages a day}}",
+  "@pagesADay": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "minutesADay": "{count, plural, one{{count} minute a day} other{{count} minutes a day}}",
+  "@minutesADay": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pages": "Pages",
+  "minutesLabel": "Minutes",
+  "pagesADayField": "pages a day",
+  "minutesADayField": "minutes a day",
+  "goalForYear": "Goal for {year}",
+  "@goalForYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "booksToFinish": "Books to finish",
+  "setupIntro": "Your library lives on your own server. Point the app at it.",
+  "serverAddress": "Server address",
+  "serverAddressHint": "http://100.64.0.1:3000",
+  "apiToken": "API token",
+  "connect": "Connect",
+  "connecting": "Connecting",
+  "timerPaused": "Timer paused",
+  "timerRunning": "Timer running",
+  "whereStopped": "Where did you stop?",
+  "stoppedAtLabel": "Current page, percent or chapter (optional)",
+  "discardTitle": "Discard this session?",
+  "discardMessage": "The time will not be saved.",
+  "discard": "Discard",
+  "keepRunning": "Keep running in the background",
+  "resume": "Resume",
+  "pause": "Pause",
+  "finish": "Finish",
+  "starsSemantics": "{value} of {max} stars",
+  "@starsSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "rateStar": "Rate {star}",
+  "@rateStar": {
+    "placeholders": {
+      "star": {
+        "type": "int"
+      }
+    }
+  }
+}

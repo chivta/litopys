@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/actions.dart';
+import '../../widgets/format.dart';
 import '../../widgets/states.dart';
 
 const _listSeparator = ',';
@@ -210,100 +212,104 @@ class _BookFormScreenState extends ConsumerState<BookFormScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(_book == null ? 'New book' : 'Edit book'),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: Space.s),
-          child: FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Saving' : 'Save'),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_book == null ? l10n.newBook : l10n.editBook),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: Space.s),
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? l10n.saving : l10n.save),
+            ),
+          ),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Space.m),
+          child: Column(
+            children: [
+              _input(
+                _title,
+                l10n.title,
+                maxLines: 3,
+                validator: (v) => v!.trim().isEmpty ? l10n.titleRequired : null,
+              ),
+              _input(_authors, l10n.authorsField),
+              _input(_translators, l10n.translatorsField),
+              _choice(
+                l10n.format,
+                _bookType,
+                BookType.values,
+                (t) => bookTypeLabel(l10n, t),
+                (t) => _bookType = t,
+              ),
+              _choice(
+                l10n.trackBy,
+                _pageType,
+                PageType.values,
+                (t) => pageTypeLabel(l10n, t),
+                (t) => _pageType = t,
+              ),
+              if (_pageType != PageType.percent)
+                _input(
+                  _totalPage,
+                  _pageType == PageType.page
+                      ? l10n.totalPages
+                      : l10n.totalChapters,
+                  keyboard: TextInputType.number,
+                ),
+              if (_pageType != PageType.page)
+                _input(
+                  _realTotalPage,
+                  l10n.paperPages,
+                  keyboard: TextInputType.number,
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _pickCover,
+                  icon: Icon(
+                    _coverPath == null ? Icons.image_outlined : Icons.check,
+                  ),
+                  label: Text(
+                    _coverPath == null ? l10n.chooseCover : l10n.coverChosen,
+                  ),
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.ownCopy),
+                value: _owned,
+                onChanged: (v) => setState(() => _owned = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.onWishlist),
+                value: _wishlist,
+                onChanged: (v) => setState(() => _wishlist = v),
+              ),
+              _input(_series, l10n.series),
+              _input(
+                _seriesNumber,
+                l10n.seriesNumber,
+                keyboard: TextInputType.number,
+              ),
+              _input(_tags, l10n.tagsField),
+              _input(_publisher, l10n.publisher),
+              _input(_published, l10n.published),
+              _input(_language, l10n.bookLanguage),
+              _input(_isbn, l10n.isbn, keyboard: TextInputType.number),
+              _input(_link, l10n.link, keyboard: TextInputType.url),
+              _input(_description, l10n.description, maxLines: 8),
+            ],
           ),
         ),
-      ],
-    ),
-    body: Form(
-      key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Space.m),
-        child: Column(
-          children: [
-            _input(
-              _title,
-              'Title',
-              maxLines: 3,
-              validator: (v) =>
-                  v!.trim().isEmpty ? 'A book needs a title' : null,
-            ),
-            _input(_authors, 'Authors, comma separated'),
-            _input(_translators, 'Translators, comma separated'),
-            _choice(
-              'Format',
-              _bookType,
-              BookType.values,
-              (t) => t.label,
-              (t) => _bookType = t,
-            ),
-            _choice(
-              'Track progress by',
-              _pageType,
-              PageType.values,
-              (t) => t.label,
-              (t) => _pageType = t,
-            ),
-            if (_pageType != PageType.percent)
-              _input(
-                _totalPage,
-                'Total ${_pageType.plural.toLowerCase()}',
-                keyboard: TextInputType.number,
-              ),
-            if (_pageType != PageType.page)
-              _input(
-                _realTotalPage,
-                'Pages in the paper edition',
-                keyboard: TextInputType.number,
-              ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _pickCover,
-                icon: Icon(
-                  _coverPath == null ? Icons.image_outlined : Icons.check,
-                ),
-                label: Text(
-                  _coverPath == null ? 'Choose a cover image' : 'Cover chosen',
-                ),
-              ),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('I own a copy'),
-              value: _owned,
-              onChanged: (v) => setState(() => _owned = v),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('On my wishlist'),
-              value: _wishlist,
-              onChanged: (v) => setState(() => _wishlist = v),
-            ),
-            _input(_series, 'Series'),
-            _input(
-              _seriesNumber,
-              'Number in series',
-              keyboard: TextInputType.number,
-            ),
-            _input(_tags, 'Tags, comma separated'),
-            _input(_publisher, 'Publisher'),
-            _input(_published, 'Published'),
-            _input(_language, 'Language'),
-            _input(_isbn, 'ISBN', keyboard: TextInputType.number),
-            _input(_link, 'Link', keyboard: TextInputType.url),
-            _input(_description, 'Description', maxLines: 8),
-          ],
-        ),
       ),
-    ),
-  );
+    );
+  }
 }

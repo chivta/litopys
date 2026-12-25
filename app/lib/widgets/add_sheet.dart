@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+
 Future<void> showAddSheet(BuildContext context) async {
   final route = await showModalBottomSheet<String>(
     context: context,
@@ -9,10 +11,10 @@ Future<void> showAddSheet(BuildContext context) async {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (icon, label, route) in const [
-            (Icons.travel_explore, 'Search the catalog', '/search'),
-            (Icons.qr_code_scanner, 'Scan a barcode', '/scan'),
-            (Icons.edit_note, 'Type it in', '/add'),
+          for (final (icon, label, route) in [
+            (Icons.travel_explore, context.l10n.searchCatalog, '/search'),
+            (Icons.qr_code_scanner, context.l10n.scanBarcode, '/scan'),
+            (Icons.edit_note, context.l10n.typeIn, '/add'),
           ])
             ListTile(
               leading: Icon(icon),

@@ -1,10 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/dog_ear.dart';
 import '../../widgets/format.dart';
@@ -18,16 +19,17 @@ const _countWidth = 40.0;
 const _starLabelWidth = 72.0;
 const _totalHeight = 40.0;
 const _highlightHeight = 72.0;
-final _monthLetter = DateFormat('MMMMM');
 
 enum _Measure {
-  books('Books'),
-  pages('Pages'),
-  hours('Hours');
+  books,
+  pages,
+  hours;
 
-  const _Measure(this.label);
-
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    books => l10n.measureBooks,
+    pages => l10n.measurePages,
+    hours => l10n.measureHours,
+  };
 
   double of(MonthStats month) => switch (this) {
     books => month.finished.toDouble(),
@@ -49,7 +51,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Stats')),
+    appBar: AppBar(title: Text(context.l10n.stats)),
     body: RefreshIndicator(
       onRefresh: () => ref.refresh(statsProvider(_year).future),
       child: AsyncView(
@@ -62,6 +64,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   Widget _body(Stats stats) {
     final years = {...stats.years, _year}.toList()..sort();
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
       children: [
@@ -83,15 +86,25 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         const SizedBox(height: Space.m),
         _total(
           '${stats.finished}',
-          stats.finished == 1 ? 'book finished' : 'books finished',
+          l10n.statBooksFinished(stats.finished),
           highlight: true,
         ),
         const SizedBox(height: Space.s),
         Row(
           spacing: Space.s,
           children: [
-            Expanded(child: _total(numberFormat.format(stats.pages), 'pages')),
-            Expanded(child: _total(formatDuration(stats.time), 'on the timer')),
+            Expanded(
+              child: _total(
+                formatNumber(l10n, stats.pages),
+                l10n.statPages(stats.pages),
+              ),
+            ),
+            Expanded(
+              child: _total(
+                formatDuration(l10n, stats.time),
+                l10n.onTimerLabel,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: Space.s),
@@ -99,25 +112,34 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           spacing: Space.s,
           children: [
             Expanded(
-              child: _total(
-                stats.averageStar?.toStringAsFixed(1) ?? '–',
-                'average rating',
-              ),
+              child: _total(switch (stats.averageStar) {
+                null => '–',
+                final star => NumberFormat.decimalPatternDigits(
+                  locale: l10n.localeName,
+                  decimalDigits: 1,
+                ).format(star),
+              }, l10n.averageRating),
             ),
             Expanded(
               child: _total(
-                plural(stats.longestStreak, 'day'),
-                'longest streak',
+                l10n.dayCount(stats.longestStreak),
+                l10n.longestStreak,
               ),
             ),
           ],
         ),
-        const SectionTitle('Month by month'),
+        SectionTitle(l10n.monthByMonth),
         _chartCard(stats.months),
-        ..._ranking('Top tags', stats.topTags),
-        ..._ranking('Top authors', stats.topAuthors),
-        ..._ranking('Ratings', stats.stars, labelSuffix: ' ★'),
-        ..._ranking('Formats', stats.bookTypes),
+        ..._ranking(l10n.topTags, stats.topTags),
+        ..._ranking(l10n.topAuthors, stats.topAuthors),
+        ..._ranking(l10n.ratings, [
+          for (final (:star, :count) in stats.stars)
+            (label: l10n.rating(star), count: count),
+        ], labelSuffix: ' ★'),
+        ..._ranking(l10n.formats, [
+          for (final (:type, :count) in stats.bookTypes)
+            (label: bookTypeLabel(l10n, type), count: count),
+        ]),
       ],
     );
   }
@@ -155,15 +177,17 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   Widget _chartCard(List<MonthStats> months) {
     final text = Theme.of(context).textTheme;
     const hidden = AxisTitles();
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Space.m),
         child: Column(
           children: [
             SegmentedButton<_Measure>(
+              showSelectedIcon: false,
               segments: [
                 for (final m in _Measure.values)
-                  ButtonSegment(value: m, label: Text(m.label)),
+                  ButtonSegment(value: m, label: Text(m.label(l10n))),
               ],
               selected: {_measure},
               onSelectionChanged: (s) => setState(() => _measure = s.first),
@@ -179,7 +203,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipColor: (_) => Palette.ink,
                       getTooltipItem: (_, _, rod, _) => BarTooltipItem(
-                        numberFormat.format(rod.toY),
+                        formatNumber(l10n, rod.toY),
                         text.labelMedium!.copyWith(color: Palette.paper),
                       ),
                     ),
@@ -195,7 +219,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                         getTitlesWidget: (value, meta) => SideTitleWidget(
                           meta: meta,
                           child: Text(
-                            _monthLetter.format(DateTime(_year, value.toInt())),
+                            l10n.monthLetter(DateTime(_year, value.toInt())),
                             style: text.labelSmall,
                           ),
                         ),

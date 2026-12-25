@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/api.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/dog_ear.dart';
+import '../../widgets/format.dart';
+import '../../widgets/language_switch.dart';
 
 const _markSize = 96.0;
 
@@ -25,7 +28,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   late final _token = TextEditingController(
     text: ref.read(connectionProvider)?.token,
   );
-  String? _error;
+  Object? _error;
   bool _busy = false;
 
   @override
@@ -51,7 +54,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = errorText(error);
+          _error = error;
         });
       }
       return;
@@ -63,8 +66,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     String? required(String? value) =>
-        value!.trim().isEmpty ? 'Required' : null;
+        value!.trim().isEmpty ? l10n.required : null;
     return Scaffold(
       appBar: context.canPop() ? AppBar() : null,
       body: SafeArea(
@@ -73,7 +77,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           child: ListView(
             padding: const EdgeInsets.all(Space.l),
             children: [
-              const SizedBox(height: Space.xl),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: LanguageSwitch(),
+              ),
+              const SizedBox(height: Space.m),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: DogEar(
@@ -85,10 +93,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
               const SizedBox(height: Space.l),
-              Text('Litopys', style: text.headlineMedium),
+              Text(l10n.appName, style: text.headlineMedium),
               const SizedBox(height: Space.s),
               Text(
-                'Your library lives on your own server. Point the app at it.',
+                l10n.setupIntro,
                 style: text.bodyLarge?.copyWith(color: Palette.muted),
               ),
               const SizedBox(height: Space.l),
@@ -97,9 +105,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 keyboardType: TextInputType.url,
                 autocorrect: false,
                 validator: required,
-                decoration: const InputDecoration(
-                  labelText: 'Server address',
-                  hintText: 'http://100.64.0.1:3000',
+                decoration: InputDecoration(
+                  labelText: l10n.serverAddress,
+                  hintText: l10n.serverAddressHint,
                 ),
               ),
               const SizedBox(height: Space.m),
@@ -109,16 +117,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 autocorrect: false,
                 validator: required,
                 onFieldSubmitted: (_) => _connect(),
-                decoration: const InputDecoration(labelText: 'API token'),
+                decoration: InputDecoration(labelText: l10n.apiToken),
               ),
               if (_error case final error?) ...[
                 const SizedBox(height: Space.m),
-                Text(error, style: const TextStyle(color: Palette.brick)),
+                Text(
+                  errorText(l10n, error),
+                  style: const TextStyle(color: Palette.brick),
+                ),
               ],
               const SizedBox(height: Space.l),
               FilledButton(
                 onPressed: _busy ? null : _connect,
-                child: Text(_busy ? 'Connecting' : 'Connect'),
+                child: Text(_busy ? l10n.connecting : l10n.connect),
               ),
             ],
           ),

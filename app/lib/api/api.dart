@@ -10,17 +10,7 @@ const _uploadField = 'file';
 
 typedef Connection = ({String url, String token});
 
-enum BookSort {
-  updated('Recently updated'),
-  title('Title'),
-  author('Author'),
-  added('Date added'),
-  star('Rating');
-
-  const BookSort(this.label);
-
-  final String label;
-}
+enum BookSort { updated, title, author, added, star }
 
 typedef BookQuery = ({
   ReadStatus? status,
@@ -209,13 +199,4 @@ class Api {
     );
     return ImportResult.fromJson(response.data!);
   }
-}
-
-String errorText(Object error) {
-  if (error case DioException(:final response?)) {
-    if (response.data case {'error': final String message}) return message;
-    return 'The server answered ${response.statusCode}.';
-  }
-  if (error is DioException) return "Can't reach the server.";
-  return 'Something went wrong: $error';
 }

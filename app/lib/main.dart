@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api/providers.dart';
+import 'l10n/l10n.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
@@ -34,7 +35,15 @@ class LitopysApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Litopys',
+    onGenerateTitle: (context) => context.l10n.appName,
+    locale: ref.watch(languageProvider),
+    localeResolutionCallback: (locale, _) =>
+        Locale(locale?.languageCode == 'uk' ? 'uk' : 'en'),
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     routerConfig: ref.watch(routerProvider),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/note_card.dart';
 import '../../widgets/states.dart';
@@ -27,8 +28,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Widget build(BuildContext context) {
     final query = (q: _search.text.trim(), liked: _liked);
     final filtered = query.liked || query.q.isNotEmpty;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Notes')),
+      appBar: AppBar(title: Text(l10n.notes)),
       body: Column(
         children: [
           Padding(
@@ -40,15 +42,15 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     controller: _search,
                     textInputAction: TextInputAction.search,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'Search quotes and thoughts',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: l10n.searchNotes,
+                      prefixIcon: const Icon(Icons.search),
                     ),
                   ),
                 ),
                 const SizedBox(width: Space.s),
                 IconButton(
-                  tooltip: _liked ? 'Show all notes' : 'Show liked only',
+                  tooltip: _liked ? l10n.showAllNotes : l10n.showLiked,
                   isSelected: _liked,
                   onPressed: () => setState(() => _liked = !_liked),
                   icon: const Icon(Icons.favorite_border),
@@ -69,10 +71,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 onRetry: () => ref.invalidate(notesProvider(query)),
                 builder: (notes) => notes.isEmpty
                     ? EmptyState(
-                        title: filtered ? 'Nothing matches' : 'No notes yet',
+                        title: filtered ? l10n.nothingMatches : l10n.noNotes,
                         message: filtered
-                            ? 'Try another word, or show all notes.'
-                            : 'Open a book and keep a quote or a thought.',
+                            ? l10n.tryOtherNotes
+                            : l10n.noNotesMessage,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(

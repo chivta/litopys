@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../api/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/book_row.dart';
@@ -12,9 +13,8 @@ import '../../widgets/format.dart';
 import '../../widgets/states.dart';
 
 const _cellGap = 4.0;
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+final _aMonday = DateTime(2024);
 final _queryMonth = DateFormat('yyyy-MM');
-final _sheetDay = DateFormat('EEEE, d MMMM');
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -34,25 +34,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final key = _queryMonth.format(_month);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendar')),
+      appBar: AppBar(title: Text(context.l10n.calendar)),
       body: Column(
         children: [
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: context.l10n.previousMonth,
                 onPressed: () => _move(-1),
                 icon: const Icon(Icons.chevron_left),
               ),
               Expanded(
                 child: Text(
-                  monthFormat.format(_month),
+                  capitalized(context.l10n.monthTitle(_month)),
                   textAlign: TextAlign.center,
                   style: text.titleLarge,
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: context.l10n.nextMonth,
                 onPressed: () => _move(1),
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -80,15 +80,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final count = DateUtils.getDaysInMonth(_month.year, _month.month);
     final read = data.days.where((d) => d.bookIds.isNotEmpty).length;
     final finished = data.days.expand((d) => d.finishedBookIds).length;
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.s, Space.s, Space.s, Space.xl),
       children: [
         Row(
           children: [
-            for (final name in _weekdays)
+            for (var i = 0; i < DateTime.daysPerWeek; i++)
               Expanded(
                 child: Text(
-                  name,
+                  l10n.weekday(DateUtils.addDaysToDate(_aMonday, i)),
                   textAlign: TextAlign.center,
                   style: text.labelSmall,
                 ),
@@ -111,9 +112,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         const SizedBox(height: Space.l),
         Text(
           read == 0
-              ? 'No reading logged this month.'
-              : '${plural(read, 'day')} with a book · '
-                    '${plural(finished, 'book')} finished',
+              ? l10n.noReadingMonth
+              : '${l10n.daysWithBook(read)} · ${l10n.booksFinished(finished)}',
           textAlign: TextAlign.center,
           style: text.bodyMedium?.copyWith(color: Palette.muted),
         ),
@@ -132,7 +132,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         : null;
     return Semantics(
       button: day != null,
-      label: shortDayFormat.format(date),
+      label: context.l10n.shortDay(date),
       child: GestureDetector(
         onTap: day == null ? null : () => _openDay(data, day),
         child: LayoutBuilder(
@@ -201,20 +201,24 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       isScrollControlled: true,
       builder: (context) {
         final text = Theme.of(context).textTheme;
+        final l10n = context.l10n;
         return DraggableScrollableSheet(
           expand: false,
           builder: (context, scroll) => ListView(
             controller: scroll,
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.l),
             children: [
-              Text(_sheetDay.format(day.date), style: text.headlineSmall),
+              Text(
+                capitalized(l10n.longDay(day.date)),
+                style: text.headlineSmall,
+              ),
               const SizedBox(height: Space.m),
               Row(
                 spacing: Space.s,
                 children: [
                   for (final (value, label) in [
-                    (numberFormat.format(day.pages), 'pages'),
-                    (formatDuration(day.time), 'on the timer'),
+                    (formatNumber(l10n, day.pages), l10n.statPages(day.pages)),
+                    (formatDuration(l10n, day.time), l10n.onTimerLabel),
                   ])
                     Expanded(
                       child: DogEar(

@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../api/api.dart';
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'dog_ear.dart';
+import 'format.dart';
 
 /// Loading, error with retry, and data, the same way on every screen.
 class AsyncView<T> extends StatelessWidget {
@@ -26,12 +27,12 @@ class AsyncView<T> extends StatelessWidget {
     data: builder,
     loading: () => skeleton,
     error: (error, _) => EmptyState(
-      title: 'That did not load',
-      message: errorText(error),
+      title: context.l10n.loadFailed,
+      message: errorText(context.l10n, error),
       action: FilledButton.icon(
         onPressed: onRetry,
         icon: const Icon(Icons.refresh),
-        label: const Text('Try again'),
+        label: Text(context.l10n.tryAgain),
       ),
     ),
   );

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -30,31 +31,27 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Scan a barcode')),
+    appBar: AppBar(title: Text(context.l10n.scanBarcode)),
     body: Column(
       children: [
         Expanded(
           child: MobileScanner(
             controller: _camera,
             onDetect: _onDetect,
-            errorBuilder: (context, error) => const Center(
+            errorBuilder: (context, error) => Center(
               child: Padding(
-                padding: EdgeInsets.all(Space.xl),
+                padding: const EdgeInsets.all(Space.xl),
                 child: Text(
-                  'The camera is not available. Allow camera access in '
-                  'Android settings, or search by ISBN.',
+                  context.l10n.cameraUnavailable,
                   textAlign: TextAlign.center,
                 ),
               ),
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.all(Space.l),
-          child: Text(
-            'Point the camera at the ISBN barcode on the back cover.',
-            textAlign: TextAlign.center,
-          ),
+        Padding(
+          padding: const EdgeInsets.all(Space.l),
+          child: Text(context.l10n.scanHint, textAlign: TextAlign.center),
         ),
       ],
     ),

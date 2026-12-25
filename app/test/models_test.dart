@@ -36,8 +36,8 @@ void main() {
 
     final year = Stats.fromJson(decoded(stats));
     expect(year.months, hasLength(12));
-    expect(year.stars.last.label, '4.5');
-    expect(year.bookTypes.first.label, 'Paperback');
+    expect(year.stars.last.star, 4.5);
+    expect(year.bookTypes.first.type, BookType.paperBook);
   });
 
   test('parses an empty home', () {
