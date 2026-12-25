@@ -1,10 +1,13 @@
 import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import Database from 'better-sqlite3';
 import { strToU8, zipSync } from 'fflate';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { openContext } from '../src/context.ts';
 import { currentStreak, longestStreak } from '../src/services/days.ts';
@@ -47,6 +50,121 @@ describe('auth', () => {
       expect(response.statusCode).toBe(401);
       expect(response.json()).toEqual({ error: 'Unauthorized' });
     }
+  });
+});
+
+describe('sign-in', () => {
+  const PUBLIC_URL = 'https://litopys.example.com';
+  const KEY_ID = 'test-key';
+  const UNAUTHORIZED = { error: 'Unauthorized' };
+  let keys: Awaited<ReturnType<typeof generateKeyPair>>;
+  let unknownKeys: Awaited<ReturnType<typeof generateKeyPair>>;
+  let jwksServer: Server;
+  let baseUrl: string;
+
+  beforeAll(async () => {
+    keys = await generateKeyPair('RS256');
+    unknownKeys = await generateKeyPair('RS256');
+    const jwks = JSON.stringify({ keys: [{ ...(await exportJWK(keys.publicKey)), kid: KEY_ID }] });
+    jwksServer = createServer((request, response) => {
+      const found = ['/litopys/jwks/', '/litopys-mcp/jwks/'].includes(request.url ?? '');
+      response.writeHead(found ? 200 : 404, { 'content-type': 'application/json' }).end(found ? jwks : '{}');
+    });
+    await new Promise<void>((resolve) => jwksServer.listen(0, '127.0.0.1', resolve));
+    baseUrl = `http://127.0.0.1:${(jwksServer.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    jwksServer.close();
+  });
+
+  beforeEach(async () => {
+    await app.close();
+    app = await buildApp(ctx, TOKEN, false, { baseUrl, publicUrl: PUBLIC_URL });
+  });
+
+  async function sign(
+    clientId: string,
+    { issuer = `${baseUrl}/${clientId}/`, key = keys.privateKey, expiresIn = '5m' } = {},
+  ) {
+    const token = await new SignJWT()
+      .setProtectedHeader({ alg: 'RS256', kid: KEY_ID })
+      .setIssuer(issuer)
+      .setAudience(clientId)
+      .setExpirationTime(expiresIn)
+      .sign(key);
+    return `Bearer ${token}`;
+  }
+
+  const send = (method: 'GET' | 'POST', url: string, authorization?: string) =>
+    app.inject({ method, url, headers: authorization ? { authorization } : {} });
+
+  it('tells the app where to sign in', async () => {
+    const response = await send('GET', '/auth');
+    expect(response.json()).toEqual({ issuer: `${baseUrl}/litopys/`, clientId: 'litopys' });
+  });
+
+  it('exchanges a litopys token for the API token', async () => {
+    const response = await send('POST', '/auth/token', await sign('litopys'));
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ token: TOKEN });
+  });
+
+  it.each([
+    ['no token', async () => undefined],
+    ['the static token', async () => headers.authorization],
+    ['a litopys-mcp token', () => sign('litopys-mcp')],
+    ['an expired token', () => sign('litopys', { expiresIn: '-1m' })],
+    ['a wrong issuer', () => sign('litopys', { issuer: `${baseUrl}/other/` })],
+    ['an unknown key', () => sign('litopys', { key: unknownKeys.privateKey })],
+  ])('refuses to exchange %s', async (_name, authorization) => {
+    const response = await send('POST', '/auth/token', await authorization());
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(UNAUTHORIZED);
+  });
+
+  it('lets a litopys-mcp token use MCP only', async () => {
+    const authorization = await sign('litopys-mcp');
+    expect((await send('GET', '/books', authorization)).statusCode).toBe(401);
+
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const client = new Client({ name: 'test', version: '1.0.0' });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL('/mcp', address), { requestInit: { headers: { authorization } } }),
+    );
+    expect((await client.listTools()).tools).not.toHaveLength(0);
+    await client.close();
+  });
+
+  it('rejects a litopys token on MCP and routes', async () => {
+    const authorization = await sign('litopys');
+    for (const url of ['/mcp', '/books']) {
+      const response = await send('POST', url, authorization);
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual(UNAUTHORIZED);
+    }
+  });
+
+  it('points MCP clients to the authorization server', async () => {
+    const rejected = await send('POST', '/mcp');
+    expect(rejected.headers['www-authenticate']).toBe(
+      `Bearer resource_metadata="${PUBLIC_URL}/.well-known/oauth-protected-resource/mcp"`,
+    );
+    const metadata = await send('GET', '/.well-known/oauth-protected-resource/mcp');
+    expect(metadata.json()).toEqual({
+      resource: `${PUBLIC_URL}/mcp`,
+      authorization_servers: [`${baseUrl}/litopys-mcp/`],
+      scopes_supported: ['openid', 'offline_access'],
+      bearer_methods_supported: ['header'],
+    });
+  });
+});
+
+describe('sign-in off', () => {
+  it('serves no sign-in data', async () => {
+    const response = await app.inject({ url: '/auth' });
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ error: 'Unauthorized' });
   });
 });
 
