@@ -43,6 +43,8 @@ Note { id, bookId, bookTitle, type: QUOTE|THOUGHT, content, page|null, liked, cr
 Collection { id, name, bookCount, coverBookIds: number[] (up to 4) }
 ```
 
+`readingDay` counts calendar days in `TIMEZONE` since the latest read's `start`, with the start day as 1.
+
 `status` and `currentPage` come from the latest read; a book without reads is `NOT_STARTED`. `realTotalPage` is the paper page count of a book tracked by percent or chapter.
 
 Pages read on a day = sum over that day's page logs of the increase from the previous log in the same read (the first counts from 0), scaled by `realTotalPage / totalPage`. Day boundaries follow `TIMEZONE`.
@@ -79,7 +81,7 @@ GET    /series                     [{ id, name, bookCount }]
 GET    /goals                      { daily: { condition: page|minute, target } | null, yearly: [{ year, target }] }
 PUT    /goals/daily                { condition, target } | null
 PUT    /goals/yearly/:year         { target }
-GET    /home                       { reading: Book[], paused: Book[], upNext: Book[] (NOT_STARTED, newest first, max 10),
+GET    /home                       { reading: (Book & { readingDay, remainingSec|null })[], paused: Book[], givenUp: Book[], upNext: Book[] (NOT_STARTED, newest first, max 10),
                                      today: { pages, seconds }, dailyGoal, streakDays,
                                      week: [{ date, read: bool }] (Mon..Sun), yearGoal: { year, target|null, done } }
 GET    /calendar?month=YYYY-MM     { days: [{ date, pages, seconds, bookIds, finishedBookIds }], books: Book[] }
@@ -108,7 +110,7 @@ First launch asks for the server URL and token and stores them.
 
 Bottom navigation: Home, Library, Calendar, Notes, Stats.
 
-- Home: today's progress against the daily goal, week streak strip, currently reading with progress and a start-timer action, paused, up next, yearly goal.
+- Home: today's progress against the daily goal, week streak strip, currently reading with progress, reading day, time left, and start-timer and add-note actions, paused, given up, up next, yearly goal.
 - Library: search, status filter, sort, grid or list; collections, tags and series as further views. The add button offers catalog search, barcode, manual entry.
 - Book: cover, metadata, status, progress, reading log, rereads, notes, star and comment, edit, delete.
 - Timer: full screen, pause and resume, survives the app being killed because the start time is persisted; finishing asks for the current page and posts one session.
