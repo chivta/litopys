@@ -1,0 +1,198 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import Database from 'better-sqlite3';
+import { strToU8, zipSync } from 'fflate';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { buildApp } from '../src/app.ts';
+import { openContext } from '../src/context.ts';
+import { currentStreak, longestStreak } from '../src/services/days.ts';
+import { importBackup } from '../src/services/import.ts';
+
+const TOKEN = 'test-token';
+const TIMEZONE = 'Europe/Kyiv';
+const headers = { authorization: `Bearer ${TOKEN}` };
+
+let dataDir: string;
+let ctx: ReturnType<typeof openContext>;
+let app: Awaited<ReturnType<typeof buildApp>>;
+
+beforeEach(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'dogear-'));
+  ctx = openContext(dataDir, TIMEZONE);
+  app = await buildApp(ctx, TOKEN);
+});
+
+afterEach(async () => {
+  await app.close();
+  rmSync(dataDir, { recursive: true, force: true });
+});
+
+async function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, payload?: object) {
+  const response = await app.inject({ method, url, headers, payload });
+  return { status: response.statusCode, body: response.json() };
+}
+
+async function startBook(book: object) {
+  const { body } = await call('POST', '/books', { title: 'Book', ...book });
+  const started = await call('POST', `/books/${body.id}/reads`);
+  return { bookId: body.id as number, readId: started.body.reads[0].id as number };
+}
+
+describe('auth', () => {
+  it.each([undefined, 'Bearer wrong', TOKEN])('rejects %s on routes and MCP', async (authorization) => {
+    for (const url of ['/books', '/mcp']) {
+      const response = await app.inject({ method: 'POST', url, headers: authorization ? { authorization } : {} });
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({ error: 'Unauthorized' });
+    }
+  });
+});
+
+describe('pages per day', () => {
+  it('counts increases, scales percent to paper pages and splits days in TIMEZONE', async () => {
+    const { readId } = await startBook({ pageType: 'PERCENT', totalPage: 100, realTotalPage: 300 });
+    // Kyiv is UTC+2 in January, so its midnight is 22:00 UTC.
+    await call('POST', `/reads/${readId}/progress`, { page: 10, at: Date.parse('2026-01-10T21:59:00Z') });
+    await call('POST', `/reads/${readId}/progress`, { page: 25, at: Date.parse('2026-01-10T22:01:00Z') });
+    await call('POST', `/reads/${readId}/progress`, { page: 20, at: Date.parse('2026-01-11T10:00:00Z') });
+    await call('POST', `/reads/${readId}/progress`, { page: 30, at: Date.parse('2026-01-11T11:00:00Z') });
+
+    const { body } = await call('GET', '/calendar?month=2026-01');
+    expect(body.days.map((d: { date: string; pages: number }) => [d.date, d.pages])).toEqual([
+      ['2026-01-10', 30],
+      ['2026-01-11', 75],
+    ]);
+  });
+});
+
+describe('streaks', () => {
+  const days = ['2026-02-27', '2026-02-28', '2026-03-01', '2026-03-05'];
+
+  it('survives an empty today until the day ends', () => {
+    expect(currentStreak(new Set(days), '2026-03-01')).toBe(3);
+    expect(currentStreak(new Set(days), '2026-03-02')).toBe(3);
+    expect(currentStreak(new Set(days), '2026-03-03')).toBe(0);
+  });
+
+  it('finds the longest run across a month boundary', () => {
+    expect(longestStreak(days)).toBe(3);
+    expect(longestStreak([])).toBe(0);
+  });
+});
+
+describe('status transitions', () => {
+  it('pauses, resumes, finishes and rereads', async () => {
+    const { bookId, readId } = await startBook({ totalPage: 200 });
+    expect((await call('POST', `/books/${bookId}/reads`)).status).toBe(409);
+
+    const paused = await call('PATCH', `/reads/${readId}`, { status: 'PAUSE' });
+    expect(paused.body.status).toBe('PAUSE');
+    expect(paused.body.reads[0].pauses).toMatchObject([{ end: null }]);
+
+    const resumed = await call('PATCH', `/reads/${readId}`, { status: 'READING' });
+    expect(resumed.body.reads[0].pauses[0].end).not.toBeNull();
+
+    const done = await call('PATCH', `/reads/${readId}`, { status: 'DONE', star: 4.5 });
+    expect(done.body).toMatchObject({ status: 'DONE', currentPage: 200, progress: 1, star: 4.5 });
+    expect(done.body.reads[0].end).not.toBeNull();
+
+    const reread = await call('POST', `/books/${bookId}/reads`);
+    expect(reread.body).toMatchObject({ status: 'READING', currentPage: 0, star: 4.5 });
+    expect(reread.body.reads.map((r: { nth: number }) => r.nth)).toEqual([2, 1]);
+
+    const givenUp = await call('PATCH', `/reads/${reread.body.reads[0].id}`, { status: 'GIVE_UP' });
+    expect(givenUp.body.status).toBe('GIVE_UP');
+    expect(givenUp.body.reads[0].end).not.toBeNull();
+  });
+});
+
+function syntheticBackup() {
+  const db = new Database(':memory:');
+  db.exec('CREATE TABLE entry (store TEXT, key BLOB, value TEXT, deleted INTEGER)');
+  const insert = db.prepare('INSERT INTO entry (store, key, value) VALUES (?, ?, ?)');
+  const at = Date.parse('2026-01-05T12:00:00Z');
+  insert.run('collections', 'c1', JSON.stringify({ name: 'Shelf' }));
+  insert.run(
+    'books',
+    'b1',
+    JSON.stringify({
+      image: 'bookmory_data/images/books/one.jpg',
+      title: 'Кобзар',
+      authors: ['Тарас Шевченко'],
+      translators: [],
+      tags: '#poetry #classic',
+      book_type: 'paperBook',
+      page_type: 'PAGE',
+      total_page: 100,
+      real_total_page: 100,
+      wishlist: false,
+      not_owned: false,
+      collection_keys: ['c1'],
+      created_at: at,
+      updated_at: at,
+      reads: [
+        {
+          nth: 1,
+          status: 'DONE',
+          start: at,
+          end: at,
+          star: 5,
+          comment: null,
+          page: 0,
+          total_page: 100,
+          page_log_list: [{ page: 40, created_at: at }],
+          read_timer_list: [{ read_started_at: at, elapsed_sec: 600 }],
+          read_pause_list: [{ start: at, end: 0 }],
+        },
+      ],
+    }),
+  );
+  insert.run(
+    'notes',
+    'n1',
+    JSON.stringify({
+      bid: 'b1',
+      type: 'BOOK_CONTENT',
+      content_quill: JSON.stringify([{ insert: 'A quote\n' }]),
+      page: 0,
+      like: false,
+      created_at: at,
+      updated_at: at,
+    }),
+  );
+  return zipSync({ 'new_bookmory.db': db.serialize(), 'images/books/one.jpg': strToU8('jpeg') });
+}
+
+describe('import', () => {
+  it('imports once and skips on repeat', async () => {
+    const backup = syntheticBackup();
+    expect(await importBackup(ctx, backup)).toEqual({ books: 1, notes: 1, collections: 1, skipped: 0 });
+    expect(await importBackup(ctx, backup)).toEqual({ books: 0, notes: 0, collections: 0, skipped: 3 });
+
+    const { body } = await call('GET', '/books');
+    expect(body).toHaveLength(1);
+    expect(body[0]).toMatchObject({ status: 'DONE', currentPage: 100, hasCover: true, tags: ['classic', 'poetry'] });
+    expect((await call('GET', '/notes')).body).toMatchObject([{ type: 'QUOTE', content: 'A quote', page: null }]);
+    expect((await call('GET', '/collections')).body).toMatchObject([{ name: 'Shelf', bookCount: 1 }]);
+  });
+});
+
+describe('MCP', () => {
+  it('serves a real client', async () => {
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const client = new Client({ name: 'test', version: '1.0.0' });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL('/mcp', address), { requestInit: { headers } }),
+    );
+
+    const { tools } = await client.listTools();
+    expect(tools).toHaveLength(16);
+    await client.callTool({ name: 'add_book', arguments: { title: 'From MCP' } });
+    const result = await client.callTool({ name: 'search_library', arguments: { q: 'mcp' } });
+    const [content] = result.content as { text: string }[];
+    expect(JSON.parse(content!.text)).toMatchObject([{ title: 'From MCP', status: 'NOT_STARTED' }]);
+    await client.close();
+  });
+});
