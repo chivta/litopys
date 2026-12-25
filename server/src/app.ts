@@ -1,0 +1,31 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import multipart from '@fastify/multipart';
+import Fastify from 'fastify';
+import { z } from 'zod';
+import type { Context } from './context.ts';
+import { registerRoutes } from './routes.ts';
+
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+export async function buildApp(ctx: Context, apiToken: string, logger = false) {
+  const app = Fastify({ logger });
+  const expected = digest(`Bearer ${apiToken}`);
+
+  app.addHook('onRequest', async (request, reply) => {
+    if (!timingSafeEqual(digest(request.headers.authorization ?? ''), expected)) {
+      return reply.code(401).send({ error: 'Unauthorized' });
+    }
+  });
+  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: 'Not found' }));
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof z.ZodError) return reply.code(400).send({ error: z.prettifyError(error) });
+    const { statusCode = 500, message } = error as { statusCode?: number; message: string };
+    if (statusCode >= 500) request.log.error(error);
+    return reply.code(statusCode).send({ error: statusCode === 500 ? 'Internal server error' : message });
+  });
+
+  await app.register(multipart);
+  registerRoutes(app, ctx);
+
+  return app;
+}
