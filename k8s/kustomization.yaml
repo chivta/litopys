@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: litopys
+resources:
+  - namespace.yaml
+  - secrets.enc.yaml
+  - server/pvc.yaml
+  - server/deployment.yaml
+  - server/service.yaml
+  - server/service-monitor.yaml
+  - ingress.yaml
+  - monitoring/probe.yaml
+  - monitoring/prometheusrule.yaml
+  - monitoring/dashboard.yaml

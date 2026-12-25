@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: server
+  labels:
+    app: server
+spec:
+  selector:
+    matchLabels:
+      app: server
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      authorization:
+        credentials:
+          name: app-secrets
+          key: API_TOKEN

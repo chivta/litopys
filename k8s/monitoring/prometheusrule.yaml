@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: litopys
+  labels:
+    app: litopys
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: litopys.server
+      rules:
+        - alert: LitopysHigh5xxRatio
+          expr: |
+            sum(rate(http_requests_total{namespace="litopys", job="server", status=~"5.."}[10m]))
+              / sum(rate(http_requests_total{namespace="litopys", job="server"}[10m])) > 0.05
+            and
+            sum(rate(http_requests_total{namespace="litopys", job="server"}[10m])) > 0.1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "litopys: понад 5% відповідей з помилкою 5xx"
+            description: "Частка відповідей 5xx за 10 хвилин: {{ $value | humanizePercentage }}."
+        - alert: LitopysHighLatency
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="litopys", job="server"}[5m]))) > 2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "litopys: p95 затримки понад 2 с"
+            description: "p95 затримки HTTP-запитів: {{ $value | humanizeDuration }} протягом 15 хвилин."
