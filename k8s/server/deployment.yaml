@@ -24,7 +24,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: server
-          image: ghcr.io/chivta/litopys:22f00ebcb47d2f398221ccc507c28b0b8dee530e
+          image: ghcr.io/chivta/litopys:873e8477c557ea9f674c3eb4d58125325f419070
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
