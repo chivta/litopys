@@ -14,7 +14,7 @@ import { home, stats } from './services/stats.ts';
 const id = z.number().int().positive();
 
 export function mcpServer(ctx: Context) {
-  const server = new McpServer({ name: 'dogear', version: '1.0.0' });
+  const server = new McpServer({ name: 'litopys', version: '1.0.0' });
 
   function tool<Schema extends z.ZodObject>(
     name: string,

@@ -6,7 +6,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 
 const MIGRATIONS_DIR = fileURLToPath(new URL('../drizzle', import.meta.url));
-const DB_FILE = 'dogear.db';
+const DB_FILE = 'litopys.db';
 
 export function openContext(dataDir: string, timezone: string) {
   const coversDir = join(dataDir, 'covers');

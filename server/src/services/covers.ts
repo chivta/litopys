@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import type { Context } from '../context.ts';
 import { books } from '../schema.ts';
 
-export const USER_AGENT = 'Dogear/1.0';
+export const USER_AGENT = 'Litopys/1.0';
 export const MAX_COVER_BYTES = 10 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 15_000;
 

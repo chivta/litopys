@@ -1,4 +1,4 @@
-# Dogear
+# Litopys
 
 A reading tracker: a Flutter client over a single-user TypeScript server that also exposes MCP, so an agent can read and edit the same library.
 
@@ -6,7 +6,7 @@ A reading tracker: a Flutter client over a single-user TypeScript server that al
 
 ## Visual identity
 
-Dogear has its own look, drawn for this project.
+Litopys has its own look, drawn for this project.
 
 - Motif: a page with its top-right corner folded down. Used for the launcher icon, cover placeholders and the selected state of cards.
 - Palette: aubergine `#4A2545` primary, apricot `#F2A65A` accent, cool paper `#F4F2F6` background, white cards, ink `#1F1722` text, sage `#6F9A83` done, slate `#8A8FA3` paused, brick `#B5523B` given up.

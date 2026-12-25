@@ -19,7 +19,7 @@ let ctx: ReturnType<typeof openContext>;
 let app: Awaited<ReturnType<typeof buildApp>>;
 
 beforeEach(async () => {
-  dataDir = mkdtempSync(join(tmpdir(), 'dogear-'));
+  dataDir = mkdtempSync(join(tmpdir(), 'litopys-'));
   ctx = openContext(dataDir, TIMEZONE);
   app = await buildApp(ctx, TOKEN);
 });
