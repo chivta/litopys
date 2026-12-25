@@ -44,6 +44,10 @@ spec:
               value: /data
             - name: PORT
               value: "3000"
+            - name: OIDC_BASE_URL
+              value: https://auth.chivtar.dev/application/o
+            - name: PUBLIC_URL
+              value: https://litopys.chivtar.dev
           resources:
             requests:
               cpu: 20m
