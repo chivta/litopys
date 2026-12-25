@@ -1,0 +1,20 @@
+services:
+  server:
+    build:
+      context: ./server
+      target: dev
+    env_file: ./server/.env
+    environment:
+      DATA_DIR: /data
+      PORT: 3000
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8095:3000"
+    volumes:
+      - ./server/src:/app/src
+      - ./server/drizzle:/app/drizzle
+      - data:/data
+    restart: unless-stopped
+
+volumes:
+  data:
