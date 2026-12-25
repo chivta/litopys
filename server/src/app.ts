@@ -1,8 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import multipart from '@fastify/multipart';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import Fastify from 'fastify';
 import { z } from 'zod';
 import type { Context } from './context.ts';
+import { mcpServer } from './mcp.ts';
 import { registerRoutes } from './routes.ts';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
@@ -26,6 +29,12 @@ export async function buildApp(ctx: Context, apiToken: string, logger = false) {
 
   await app.register(multipart);
   registerRoutes(app, ctx);
+
+  const mcp = toNodeHandler(createMcpHandler(() => mcpServer(ctx)));
+  app.all('/mcp', async (request, reply) => {
+    reply.hijack();
+    await mcp(request.raw, reply.raw, request.body);
+  });
 
   return app;
 }
