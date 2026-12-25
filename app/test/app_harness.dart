@@ -5,6 +5,7 @@ import 'package:litopys/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,23 +46,28 @@ Future<void> openApp(
   Map<String, Object>? routes,
   String? language,
   Map<String, Object> saved = const {},
+  bool connected = true,
+  FlutterAppAuth? appAuth,
 }) async {
   tester.view.physicalSize = _screen;
   tester.view.devicePixelRatio = _pixelRatio;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({
-    'serverUrl': _connection.url,
-    'apiToken': _connection.token,
+    if (connected) ...{
+      'serverUrl': _connection.url,
+      'apiToken': _connection.token,
+    },
     'language': ?language,
     ...saved,
   });
+  final server = FakeServer(routes ?? library);
   final container = ProviderContainer.test(
     retry: (_, _) => null,
     overrides: [
       prefsProvider.overrideWithValue(await SharedPreferences.getInstance()),
-      apiProvider.overrideWithValue(
-        Api(_connection, adapter: FakeServer(routes ?? library)),
-      ),
+      apiProvider.overrideWithValue(Api(_connection, adapter: server)),
+      httpAdapterProvider.overrideWithValue(server),
+      if (appAuth != null) appAuthProvider.overrideWithValue(appAuth),
     ],
   );
   await tester.pumpWidget(

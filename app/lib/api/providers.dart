@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:dio/dio.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,6 +54,13 @@ class LanguageNotifier extends Notifier<Locale?> {
 final languageProvider = NotifierProvider<LanguageNotifier, Locale?>(
   LanguageNotifier.new,
 );
+
+final appAuthProvider = Provider<FlutterAppAuth>(
+  (ref) => const FlutterAppAuth(),
+);
+
+/// Null leaves Dio's own, so only tests override it.
+final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);
 
 final apiProvider = Provider<Api>((ref) => Api(ref.watch(connectionProvider)!));
 

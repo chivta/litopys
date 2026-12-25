@@ -39,7 +39,7 @@ class Api {
     : _dio = Dio(
         BaseOptions(
           baseUrl: connection.url,
-          headers: _auth(connection.token),
+          headers: connection.token.isEmpty ? null : _auth(connection.token),
           connectTimeout: _connectTimeout,
           receiveTimeout: _receiveTimeout,
         ),
@@ -77,6 +77,19 @@ class Api {
 
   Future<BookDetail> _detail(Future<Response<Json>> request) async =>
       BookDetail.fromJson((await request).data!);
+
+  Future<({String issuer, String clientId})> signInProvider() => _get(
+    '/auth',
+    (json) => (
+      issuer: json['issuer'] as String,
+      clientId: json['clientId'] as String,
+    ),
+  );
+
+  Future<String> exchangeToken() async {
+    final response = await _dio.post<Json>('/auth/token');
+    return response.data!['token'] as String;
+  }
 
   Future<List<Book>> books(BookQuery query) =>
       _getList('/books', Book.fromJson, {

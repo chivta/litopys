@@ -1,3 +1,4 @@
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:litopys/api/providers.dart';
@@ -19,8 +20,90 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+const _signInRoutes = {
+  '/auth': {'issuer': 'https://id.test/litopys/', 'clientId': 'litopys'},
+  '/auth/token': {'token': 'exchanged'},
+};
+
+class FakeAppAuth extends Fake implements FlutterAppAuth {
+  FakeAppAuth({this.cancelled = false});
+
+  final bool cancelled;
+
+  @override
+  Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
+    AuthorizationTokenRequest request,
+  ) async {
+    if (cancelled) {
+      throw FlutterAppAuthUserCancelledException(
+        code: 'cancelled',
+        platformErrorDetails: FlutterAppAuthPlatformErrorDetails(),
+      );
+    }
+    return AuthorizationTokenResponse(
+      'access',
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    );
+  }
+}
+
+Future<void> signIn(WidgetTester tester) async {
+  await tester.enterText(find.byType(TextFormField).first, 'litopys.test');
+  await tester.tap(find.text('Sign in with Google'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(loadFonts);
+
+  testWidgets('Signing in with Google needs only the server address', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      '/setup',
+      connected: false,
+      routes: {...library, ..._signInRoutes},
+      appAuth: FakeAppAuth(),
+    );
+    await signIn(tester);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('serverUrl'), 'http://litopys.test');
+    expect(prefs.getString('apiToken'), 'exchanged');
+    expect(find.text('12-day streak'), findsOneWidget);
+  });
+
+  testWidgets('Closing the sign-in tab returns to setup quietly', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      '/setup',
+      connected: false,
+      routes: _signInRoutes,
+      appAuth: FakeAppAuth(cancelled: true),
+    );
+    await signIn(tester);
+    expect(find.text('Sign in with Google'), findsOneWidget);
+    expect(find.textContaining('Sign-in failed'), findsNothing);
+    expect(find.textContaining('Something went wrong'), findsNothing);
+    expect(find.text('Required'), findsNothing);
+  });
+
+  testWidgets('A server without sign-in asks for the token', (tester) async {
+    await openApp(tester, '/setup', connected: false, routes: {});
+    await signIn(tester);
+    expect(
+      find.text("This server doesn't offer Google sign-in. Use the API token."),
+      findsOneWidget,
+    );
+  });
 
   for (final language in ['en', 'uk']) {
     testWidgets('Every screen fits a phone in $language', (tester) async {

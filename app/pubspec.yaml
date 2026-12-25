@@ -2,7 +2,7 @@ name: litopys
 description: Reading tracker client for a self-hosted Litopys server.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0
@@ -22,6 +22,7 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  flutter_appauth: ^13.3.0
 
 dev_dependencies:
   flutter_test:

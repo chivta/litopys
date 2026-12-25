@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +13,19 @@ import '../../widgets/format.dart';
 import '../../widgets/language_switch.dart';
 
 const _markSize = 96.0;
+const _redirectUrl = 'litopys://oauth2-callback';
+const _discoveryPath = '.well-known/openid-configuration';
+const _scopes = ['openid'];
+const _noSignInStatuses = [401, 404];
 
-/// Asks for the server and token, and keeps them once the server accepts them.
+enum _Method { google, token }
+
+class _NoSignIn implements Exception {
+  const _NoSignIn();
+}
+
+/// Asks for the server and how to sign in, and keeps the token once the server
+/// accepts it.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -22,6 +35,7 @@ class SetupScreen extends ConsumerStatefulWidget {
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _form = GlobalKey<FormState>();
+  final _urlField = GlobalKey<FormFieldState<String>>();
   late final _url = TextEditingController(
     text: ref.read(connectionProvider)?.url,
   );
@@ -29,7 +43,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     text: ref.read(connectionProvider)?.token,
   );
   Object? _error;
-  bool _busy = false;
+  _Method? _busy;
 
   @override
   void dispose() {
@@ -38,23 +52,61 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     super.dispose();
   }
 
+  Api _api(String url, String token) =>
+      Api((url: url, token: token), adapter: ref.read(httpAdapterProvider));
+
   Future<void> _connect() async {
     if (!_form.currentState!.validate()) return;
+    final token = _token.text.trim();
+    await _save(_Method.token, (url) async => token);
+  }
+
+  Future<void> _signIn() async {
+    if (!_urlField.currentState!.validate()) return;
+    await _save(_Method.google, (url) async {
+      final ({String issuer, String clientId}) provider;
+      try {
+        provider = await _api(url, '').signInProvider();
+      } on DioException catch (error) {
+        if (_noSignInStatuses.contains(error.response?.statusCode)) {
+          throw const _NoSignIn();
+        }
+        rethrow;
+      }
+      final response = await ref
+          .read(appAuthProvider)
+          .authorizeAndExchangeCode(
+            AuthorizationTokenRequest(
+              provider.clientId,
+              _redirectUrl,
+              discoveryUrl: '${provider.issuer}$_discoveryPath',
+              scopes: _scopes,
+            ),
+          );
+      return _api(url, response.accessToken!).exchangeToken();
+    });
+  }
+
+  Future<void> _save(
+    _Method method,
+    Future<String> Function(String url) fetchToken,
+  ) async {
     var url = _url.text.trim();
     if (!url.contains('://')) url = 'http://$url';
     url = url.replaceAll(RegExp(r'/+$'), '');
-    final connection = (url: url, token: _token.text.trim());
     setState(() {
-      _busy = true;
+      _busy = method;
       _error = null;
     });
+    final Connection connection;
     try {
-      await Api(connection).goals();
+      connection = (url: url, token: await fetchToken(url));
+      await _api(connection.url, connection.token).goals();
     } catch (error) {
       if (mounted) {
         setState(() {
-          _busy = false;
-          _error = error;
+          _busy = null;
+          _error = error is FlutterAppAuthUserCancelledException ? null : error;
         });
       }
       return;
@@ -101,6 +153,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
               const SizedBox(height: Space.l),
               TextFormField(
+                key: _urlField,
                 controller: _url,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
@@ -111,6 +164,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
               const SizedBox(height: Space.m),
+              FilledButton(
+                onPressed: _busy == null ? _signIn : null,
+                child: Text(
+                  _busy == _Method.google
+                      ? l10n.connecting
+                      : l10n.signInWithGoogle,
+                ),
+              ),
+              const SizedBox(height: Space.l),
               TextFormField(
                 controller: _token,
                 obscureText: true,
@@ -121,15 +183,18 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
               if (_error case final error?) ...[
                 const SizedBox(height: Space.m),
-                Text(
-                  errorText(l10n, error),
-                  style: const TextStyle(color: Palette.brick),
-                ),
+                Text(switch (error) {
+                  _NoSignIn() => l10n.signInUnavailable,
+                  FlutterAppAuthPlatformException() => l10n.signInFailed,
+                  _ => errorText(l10n, error),
+                }, style: const TextStyle(color: Palette.brick)),
               ],
-              const SizedBox(height: Space.l),
-              FilledButton(
-                onPressed: _busy ? null : _connect,
-                child: Text(_busy ? l10n.connecting : l10n.connect),
+              const SizedBox(height: Space.m),
+              OutlinedButton(
+                onPressed: _busy == null ? _connect : null,
+                child: Text(
+                  _busy == _Method.token ? l10n.connecting : l10n.connect,
+                ),
               ),
             ],
           ),
