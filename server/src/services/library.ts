@@ -82,6 +82,23 @@ export function getBook(ctx: Context, id: number) {
   if (!entry) throw new HttpError(404, 'Book not found');
   const { book, reads: bookReads } = entry;
 
+  const bookNotes = ctx.db
+    .select()
+    .from(notes)
+    .orderBy(desc(notes.createdAt))
+    .all()
+    .filter((n) => n.bookId === id)
+    .map(({ sourceKey, ...note }) => ({ ...note, bookTitle: book.title }));
+
+  return {
+    ...book,
+    reads: bookReads,
+    notes: bookNotes,
+    ...readingPace(ctx, book, bookReads),
+  };
+}
+
+export function readingPace(ctx: Context, book: Book, bookReads: LibraryEntry['reads']) {
   // Speed is measured over the days that have both timed seconds and pages.
   const pages = pagesByDay(ctx, book, bookReads);
   const seconds = new Map<string, number>();
@@ -100,18 +117,7 @@ export function getBook(ctx: Context, id: number) {
   const pagesPerMinute = timedSeconds ? (timedPages / timedSeconds) * SECONDS_PER_MINUTE : null;
   const pagesLeft = Math.max(book.totalPage - book.currentPage, 0) * pageScale(book);
 
-  const bookNotes = ctx.db
-    .select()
-    .from(notes)
-    .orderBy(desc(notes.createdAt))
-    .all()
-    .filter((n) => n.bookId === id)
-    .map(({ sourceKey, ...note }) => ({ ...note, bookTitle: book.title }));
-
   return {
-    ...book,
-    reads: bookReads,
-    notes: bookNotes,
     pagesPerMinute,
     remainingSec:
       pagesPerMinute && book.status !== 'DONE' ? Math.round((pagesLeft / pagesPerMinute) * SECONDS_PER_MINUTE) : null,

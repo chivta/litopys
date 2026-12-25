@@ -1,7 +1,7 @@
 import type { Context } from '../context.ts';
-import { addDays, currentStreak, longestStreak, pagesByDay } from './days.ts';
+import { addDays, currentStreak, daySpan, longestStreak, pagesByDay } from './days.ts';
 import { getDailyGoal, getGoals } from './goals.ts';
-import { type Book, type LibraryEntry, loadLibrary } from './library.ts';
+import { type Book, type LibraryEntry, loadLibrary, readingPace } from './library.ts';
 
 const UP_NEXT_LIMIT = 10;
 const TOP_LIMIT = 10;
@@ -71,8 +71,16 @@ export function home(ctx: Context) {
   const monday = addDays(today, -weekday);
   const year = Number(today.slice(0, 4));
   return {
-    reading: books.filter((b) => b.status === 'READING'),
+    reading: library
+      .filter((e) => e.book.status === 'READING')
+      .sort((a, b) => b.book.updatedAt - a.book.updatedAt)
+      .map(({ book, reads }) => ({
+        ...book,
+        readingDay: daySpan(ctx.dayOf(reads[0]!.start), today),
+        remainingSec: readingPace(ctx, book, reads).remainingSec,
+      })),
     paused: books.filter((b) => b.status === 'PAUSE'),
+    givenUp: books.filter((b) => b.status === 'GIVE_UP'),
     upNext: books
       .filter((b) => b.status === 'NOT_STARTED')
       .sort((a, b) => b.createdAt - a.createdAt)

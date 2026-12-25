@@ -1,10 +1,17 @@
 import type { Context } from '../context.ts';
 import { type Book, type LibraryEntry, pageScale } from './library.ts';
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 export function addDays(date: string, days: number) {
   const next = new Date(`${date}T00:00:00Z`);
   next.setUTCDate(next.getUTCDate() + days);
   return next.toISOString().slice(0, 10);
+}
+
+/** Calendar days from one date to another, counting both. */
+export function daySpan(from: string, to: string) {
+  return (Date.parse(to) - Date.parse(from)) / MS_PER_DAY + 1;
 }
 
 export function pagesByDay(ctx: Context, book: Book, reads: LibraryEntry['reads']) {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import Database from 'better-sqlite3';
 import { strToU8, zipSync } from 'fflate';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { openContext } from '../src/context.ts';
 import { currentStreak, longestStreak } from '../src/services/days.ts';
@@ -105,6 +105,27 @@ describe('status transitions', () => {
     const givenUp = await call('PATCH', `/reads/${reread.body.reads[0].id}`, { status: 'GIVE_UP' });
     expect(givenUp.body.status).toBe('GIVE_UP');
     expect(givenUp.body.reads[0].end).not.toBeNull();
+  });
+});
+
+describe('home', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('adds reading day and time left to current reads and lists given up books', async () => {
+    // 23:30 in Kyiv, half an hour before the day changes.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-12T21:30:00Z') });
+    const { body } = await call('POST', '/books', { title: 'Book', totalPage: 100 });
+    const started = await call('POST', `/books/${body.id}/reads`, { start: Date.parse('2026-01-10T21:30:00Z') });
+    const readId = started.body.reads[0].id;
+    expect((await call('GET', '/home')).body.reading).toMatchObject([{ readingDay: 3, remainingSec: null }]);
+
+    await call('POST', `/reads/${readId}/sessions`, { startedAt: Date.now(), elapsedSec: 600, page: 20 });
+    expect((await call('GET', '/home')).body.reading).toMatchObject([{ remainingSec: 2400 }]);
+
+    await call('PATCH', `/reads/${readId}`, { status: 'GIVE_UP' });
+    const home = (await call('GET', '/home')).body;
+    expect(home.reading).toEqual([]);
+    expect(home.givenUp).toMatchObject([{ id: body.id }]);
   });
 });
 
