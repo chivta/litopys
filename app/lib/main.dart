@@ -24,17 +24,17 @@ Future<void> main() async {
       // Errors show a retry button instead of being retried in the background.
       retry: (_, _) => null,
       overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const DogearApp(),
+      child: const LitopysApp(),
     ),
   );
 }
 
-class DogearApp extends ConsumerWidget {
-  const DogearApp({super.key});
+class LitopysApp extends ConsumerWidget {
+  const LitopysApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Dogear',
+    title: 'Litopys',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     routerConfig: ref.watch(routerProvider),

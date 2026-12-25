@@ -1,4 +1,4 @@
-package dev.arvlas.dogear
+package dev.arvlas.litopys
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:dogear/api/models.dart';
-import 'package:dogear/features/timer/timer_state.dart';
+import 'package:litopys/api/models.dart';
+import 'package:litopys/features/timer/timer_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

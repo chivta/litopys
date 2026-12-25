@@ -85,7 +85,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
               const SizedBox(height: Space.l),
-              Text('Dogear', style: text.headlineMedium),
+              Text('Litopys', style: text.headlineMedium),
               const SizedBox(height: Space.s),
               Text(
                 'Your library lives on your own server. Point the app at it.',

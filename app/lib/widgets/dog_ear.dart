@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 
-/// A page whose top-right corner is folded down: the Dogear motif.
+/// A page whose top-right corner is folded down: the folded-corner motif.
 class DogEar extends StatelessWidget {
   const DogEar({
     super.key,

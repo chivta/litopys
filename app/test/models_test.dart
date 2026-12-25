@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:dogear/api/models.dart';
+import 'package:litopys/api/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';

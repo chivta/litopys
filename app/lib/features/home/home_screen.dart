@@ -31,7 +31,7 @@ class HomeScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Dogear', style: text.headlineSmall),
+            Text('Litopys', style: text.headlineSmall),
             Text(_headerDate.format(DateTime.now()), style: text.bodySmall),
           ],
         ),

@@ -1,5 +1,5 @@
-name: dogear
-description: Reading tracker client for a self-hosted Dogear server.
+name: litopys
+description: Reading tracker client for a self-hosted Litopys server.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 version: 1.0.0+1

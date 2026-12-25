@@ -1,7 +1,7 @@
-import 'package:dogear/api/api.dart';
-import 'package:dogear/api/providers.dart';
-import 'package:dogear/main.dart';
-import 'package:dogear/router.dart';
+import 'package:litopys/api/api.dart';
+import 'package:litopys/api/providers.dart';
+import 'package:litopys/main.dart';
+import 'package:litopys/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +11,7 @@ import 'fixtures.dart';
 
 const _screen = Size(1080, 2340);
 const _pixelRatio = 2.625;
-const Connection _connection = (url: 'http://dogear.test', token: 'token');
+const Connection _connection = (url: 'http://litopys.test', token: 'token');
 
 /// Opens [location] of the whole app on a Galaxy M31 sized screen.
 Future<void> openApp(
@@ -39,7 +39,7 @@ Future<void> openApp(
     UncontrolledProviderScope(
       key: UniqueKey(),
       container: container,
-      child: const DogearApp(),
+      child: const LitopysApp(),
     ),
   );
   container.read(routerProvider).go(location);
