@@ -15,11 +15,13 @@ import {
 import { MAX_COVER_BYTES, coverPath, saveCover } from './services/covers.ts';
 import { listSeries, listTags } from './services/facets.ts';
 import { getGoals, setDailyGoal, setYearlyGoal } from './services/goals.ts';
+import { importBackup } from './services/import.ts';
 import { getBook, listBooks } from './services/library.ts';
 import { createNote, deleteNote, listNotes, updateNote } from './services/notes.ts';
 import { addProgress, addSession, deleteRead, startRead, updateRead } from './services/reads.ts';
 import { calendar, home, stats } from './services/stats.ts';
 
+const MAX_BACKUP_BYTES = 500 * 1024 * 1024;
 const NO_CONTENT = 204;
 
 export function registerRoutes(app: FastifyInstance, ctx: Context) {
@@ -98,4 +100,9 @@ export function registerRoutes(app: FastifyInstance, ctx: Context) {
   app.get('/calendar', (req) => calendar(ctx, input.calendarQuery.parse(req.query).month));
   app.get('/stats', (req) => stats(ctx, input.statsQuery.parse(req.query).year));
 
+  app.post('/import', async (req) => {
+    const file = await req.file({ limits: { fileSize: MAX_BACKUP_BYTES } });
+    if (!file) throw new HttpError(400, 'Send the backup file');
+    return importBackup(ctx, await file.toBuffer());
+  });
 }
