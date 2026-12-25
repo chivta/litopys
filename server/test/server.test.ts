@@ -50,6 +50,17 @@ describe('auth', () => {
   });
 });
 
+describe('monitoring', () => {
+  it('serves health openly and metrics only with the token', async () => {
+    expect((await app.inject({ url: '/health' })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/metrics' })).statusCode).toBe(401);
+    await call('GET', '/books');
+    const metrics = (await app.inject({ url: '/metrics', headers })).body;
+    expect(metrics).toContain('http_requests_total{method="GET",route="/books",status="200"} 1');
+    expect(metrics).not.toContain('route="/health"');
+  });
+});
+
 describe('pages per day', () => {
   it('counts increases, scales percent to paper pages and splits days in TIMEZONE', async () => {
     const { readId } = await startBook({ pageType: 'PERCENT', totalPage: 100, realTotalPage: 300 });
