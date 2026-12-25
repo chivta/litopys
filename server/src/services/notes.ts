@@ -1,4 +1,4 @@
-import { desc, eq, getTableColumns } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import { type Context, HttpError } from '../context.ts';
 import type { newNote, noteFilter, notePatch } from '../inputs.ts';
@@ -6,11 +6,11 @@ import { books, notes } from '../schema.ts';
 import { findBook } from './books.ts';
 
 function selectNotes({ db }: Context) {
-  const { sourceKey, ...columns } = getTableColumns(notes);
+  const { sourceKey, deletedAt, ...columns } = getTableColumns(notes);
   return db
     .select({ ...columns, bookTitle: books.title })
     .from(notes)
-    .innerJoin(books, eq(books.id, notes.bookId));
+    .innerJoin(books, and(eq(books.id, notes.bookId), isNull(books.deletedAt), isNull(notes.deletedAt)));
 }
 
 function getNote(ctx: Context, id: number) {
@@ -55,5 +55,5 @@ export function updateNote(ctx: Context, id: number, patch: z.infer<typeof noteP
 
 export function deleteNote(ctx: Context, id: number) {
   getNote(ctx, id);
-  ctx.db.delete(notes).where(eq(notes.id, id)).run();
+  ctx.db.update(notes).set({ deletedAt: Date.now() }).where(eq(notes.id, id)).run();
 }

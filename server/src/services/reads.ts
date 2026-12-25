@@ -8,9 +8,10 @@ import { getBook } from './library.ts';
 
 const MS_PER_SECOND = 1000;
 
-function findRead({ db }: Context, id: number) {
-  const read = db.select().from(reads).where(eq(reads.id, id)).get();
+function findRead(ctx: Context, id: number) {
+  const read = ctx.db.select().from(reads).where(and(eq(reads.id, id), isNull(reads.deletedAt))).get();
   if (!read) throw new HttpError(404, 'Read not found');
+  findBook(ctx, read.bookId);
   return read;
 }
 
@@ -28,7 +29,12 @@ function logPage({ db }: Context, readId: number, page: number, createdAt: numbe
 
 export function startRead(ctx: Context, bookId: number, input: z.infer<typeof newRead>) {
   findBook(ctx, bookId);
-  const latest = ctx.db.select().from(reads).where(eq(reads.bookId, bookId)).orderBy(desc(reads.nth), desc(reads.id)).get();
+  const latest = ctx.db
+    .select()
+    .from(reads)
+    .where(and(eq(reads.bookId, bookId), isNull(reads.deletedAt)))
+    .orderBy(desc(reads.nth), desc(reads.id))
+    .get();
   if (latest?.status === 'READING' || latest?.status === 'PAUSE') {
     throw new HttpError(409, 'This book is already being read');
   }
@@ -71,7 +77,7 @@ export function updateRead(ctx: Context, id: number, patch: z.infer<typeof readP
 
 export function deleteRead(ctx: Context, id: number) {
   const { bookId } = findRead(ctx, id);
-  ctx.db.delete(reads).where(eq(reads.id, id)).run();
+  ctx.db.update(reads).set({ deletedAt: Date.now() }).where(eq(reads.id, id)).run();
   touchBook(ctx, bookId);
   return getBook(ctx, bookId);
 }

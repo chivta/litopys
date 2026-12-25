@@ -1,14 +1,13 @@
-import { rm } from 'node:fs/promises';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import { type Context, HttpError } from '../context.ts';
 import type { bookPatch, newBook } from '../inputs.ts';
 import { bookTags, books, series } from '../schema.ts';
-import { coverPath, downloadCover } from './covers.ts';
+import { downloadCover } from './covers.ts';
 import { getBook } from './library.ts';
 
 export function findBook({ db }: Context, id: number) {
-  const book = db.select().from(books).where(eq(books.id, id)).get();
+  const book = db.select().from(books).where(and(eq(books.id, id), isNull(books.deletedAt))).get();
   if (!book) throw new HttpError(404, 'Book not found');
   return book;
 }
@@ -58,8 +57,7 @@ export function updateBook(ctx: Context, id: number, patch: z.infer<typeof bookP
   return getBook(ctx, id);
 }
 
-export async function deleteBook(ctx: Context, id: number) {
+export function deleteBook(ctx: Context, id: number) {
   findBook(ctx, id);
-  ctx.db.delete(books).where(eq(books.id, id)).run();
-  await rm(coverPath(ctx, id), { force: true });
+  ctx.db.update(books).set({ deletedAt: Date.now() }).where(eq(books.id, id)).run();
 }

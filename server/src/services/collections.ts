@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { type Context, HttpError } from '../context.ts';
 import { collectionBooks, collections } from '../schema.ts';
 import { findBook } from './books.ts';
@@ -11,6 +11,7 @@ export function listCollections(ctx: Context) {
   return ctx.db
     .select()
     .from(collections)
+    .where(isNull(collections.deletedAt))
     .all()
     .map(({ id, name }) => {
       const members = library.map((e) => e.book).filter((b) => b.collectionIds.includes(id));
@@ -46,7 +47,7 @@ export function renameCollection(ctx: Context, id: number, name: string) {
 
 export function deleteCollection(ctx: Context, id: number) {
   getCollection(ctx, id);
-  ctx.db.delete(collections).where(eq(collections.id, id)).run();
+  ctx.db.update(collections).set({ deletedAt: Date.now() }).where(eq(collections.id, id)).run();
 }
 
 export function addToCollection(ctx: Context, collectionId: number, bookId: number) {

@@ -39,4 +39,6 @@ claude mcp add --transport http litopys http://127.0.0.1:8095/mcp --header "Auth
 
 With Google sign-in set up, leave out the header and the client opens the sign-in page; its client id is `litopys-mcp`.
 
+Deleted books, reads, notes and collections stay in the database with `deleted_at` set and are hidden everywhere; clear it to restore one.
+
 Agents can read and edit the library and delete books, but not single notes, reads or collections.

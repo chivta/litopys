@@ -38,10 +38,10 @@ export function mcpServer(ctx: Context) {
   );
   tool(
     'delete_book',
-    'Permanently delete a book with its cover, reads, sessions and notes. This cannot be undone',
+    'Delete a book with its reads, sessions and notes. Only the owner can restore it, in the database',
     z.object({ id }),
-    async (args) => {
-      await deleteBook(ctx, args.id);
+    (args) => {
+      deleteBook(ctx, args.id);
       return { deleted: args.id };
     },
   );

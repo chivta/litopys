@@ -32,8 +32,8 @@ export function registerRoutes(app: FastifyInstance, ctx: Context) {
   app.post('/books', (req) => createBook(ctx, input.newBook.parse(req.body)));
   app.get('/books/:id', (req) => getBook(ctx, param(req)));
   app.patch('/books/:id', (req) => updateBook(ctx, param(req), input.bookPatch.parse(req.body)));
-  app.delete('/books/:id', async (req, reply) => {
-    await deleteBook(ctx, param(req));
+  app.delete('/books/:id', (req, reply) => {
+    deleteBook(ctx, param(req));
     return reply.code(NO_CONTENT).send();
   });
 

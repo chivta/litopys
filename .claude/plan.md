@@ -100,7 +100,7 @@ A backup is a zip with `new_bookmory.db` (SQLite) and `images/books/*`. Table `e
 
 ### MCP
 
-Streamable HTTP at `/mcp`. Tools: `search_library`, `get_book`, `search_catalog`, `add_book`, `update_book`, `delete_book`, `start_reading`, `log_progress`, `log_session`, `set_read_status` (with star and comment), `list_notes`, `add_note`, `list_collections`, `add_to_collection`, `get_stats`, `get_today`, `set_goal`. Books are the only thing agents can delete.
+Streamable HTTP at `/mcp`. Tools: `search_library`, `get_book`, `search_catalog`, `add_book`, `update_book`, `delete_book`, `start_reading`, `log_progress`, `log_session`, `set_read_status` (with star and comment), `list_notes`, `add_note`, `list_collections`, `add_to_collection`, `get_stats`, `get_today`, `set_goal`. Books are the only thing agents can delete. Deleting sets `deleted_at` on books, reads, notes and collections; the API hides such rows.
 
 ## App
 

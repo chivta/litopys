@@ -329,6 +329,44 @@ describe('import', () => {
   });
 });
 
+describe('deleting', () => {
+  it('hides records everywhere but keeps them restorable', async () => {
+    const { bookId, readId } = await startBook({ tags: ['tag'], seriesName: 'Series', totalPage: 100 });
+    await call('POST', `/reads/${readId}/progress`, { page: 10 });
+    const note = (await call('POST', '/notes', { bookId, type: 'THOUGHT', content: 'Note' })).body;
+    const collection = (await call('POST', '/collections', { name: 'Shelf' })).body;
+    const send = (method: 'PUT' | 'DELETE', url: string) => app.inject({ method, url, headers });
+    await send('PUT', `/collections/${collection.id}/books/${bookId}`);
+    const restore = (table: string) => ctx.db.$client.prepare(`UPDATE ${table} SET deleted_at = NULL`).run();
+    const before = (await call('GET', `/books/${bookId}`)).body;
+    expect(before).not.toHaveProperty('deletedAt');
+
+    await send('DELETE', `/notes/${note.id}`);
+    await send('DELETE', `/collections/${collection.id}`);
+    await send('DELETE', `/reads/${readId}`);
+    expect((await call('GET', `/books/${bookId}`)).body).toMatchObject({
+      status: 'NOT_STARTED',
+      reads: [],
+      notes: [],
+      collectionIds: [],
+    });
+    expect((await call('GET', '/collections')).body).toEqual([]);
+    expect((await call('POST', `/reads/${readId}/progress`, { page: 20 })).status).toBe(404);
+    for (const table of ['notes', 'collections', 'reads']) restore(table);
+
+    await send('DELETE', `/books/${bookId}`);
+    for (const url of ['/books', '/notes', '/tags', '/series']) expect((await call('GET', url)).body).toEqual([]);
+    expect((await call('GET', '/home')).body).toMatchObject({ reading: [], streakDays: 0 });
+    expect((await call('GET', `/books/${bookId}`)).status).toBe(404);
+    expect((await call('POST', `/reads/${readId}/progress`, { page: 20 })).status).toBe(404);
+    expect((await call('PATCH', `/notes/${note.id}`, { content: 'x' })).status).toBe(404);
+
+    restore('books');
+    const { updatedAt, ...restored } = (await call('GET', `/books/${bookId}`)).body;
+    expect(before).toMatchObject(restored);
+  });
+});
+
 describe('MCP', () => {
   it('serves a real client', async () => {
     const address = await app.listen({ port: 0, host: '127.0.0.1' });

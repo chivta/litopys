@@ -8,6 +8,7 @@ export const NOTE_TYPES = ['QUOTE', 'THOUGHT'] as const;
 export const GOAL_CONDITIONS = ['page', 'minute'] as const;
 
 const id = () => integer().primaryKey({ autoIncrement: true });
+const deletedAt = () => integer('deleted_at');
 const bookRef = () =>
   integer('book_id')
     .notNull()
@@ -45,6 +46,7 @@ export const books = sqliteTable('books', {
   seriesNumber: real('series_number').notNull().default(0),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+  deletedAt: deletedAt(),
 });
 
 export const bookTags = sqliteTable(
@@ -65,6 +67,7 @@ export const reads = sqliteTable(
     star: real(),
     comment: text().notNull().default(''),
     page: real().notNull().default(0),
+    deletedAt: deletedAt(),
   },
   (t) => [index('reads_book_id').on(t.bookId)],
 );
@@ -102,12 +105,14 @@ export const notes = sqliteTable('notes', {
   liked: integer({ mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+  deletedAt: deletedAt(),
 });
 
 export const collections = sqliteTable('collections', {
   id: id(),
   sourceKey: text('source_key').unique(),
   name: text().notNull(),
+  deletedAt: deletedAt(),
 });
 
 export const collectionBooks = sqliteTable(

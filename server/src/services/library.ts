@@ -1,8 +1,8 @@
-import { asc, desc } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import { type Context, HttpError } from '../context.ts';
 import type { bookFilter } from '../inputs.ts';
-import { bookTags, books, collectionBooks, notes, pageLogs, pauses, reads, series, sessions } from '../schema.ts';
+import { bookTags, books, collectionBooks, collections, notes, pageLogs, pauses, reads, series, sessions } from '../schema.ts';
 import { pagesByDay } from './days.ts';
 
 const SECONDS_PER_MINUTE = 60;
@@ -12,18 +12,25 @@ export function loadLibrary({ db }: Context) {
   const logsByRead = Map.groupBy(db.select().from(pageLogs).orderBy(asc(pageLogs.createdAt), asc(pageLogs.id)).all(), (l) => l.readId);
   const sessionsByRead = Map.groupBy(db.select().from(sessions).orderBy(asc(sessions.startedAt)).all(), (s) => s.readId);
   const pausesByRead = Map.groupBy(db.select().from(pauses).orderBy(asc(pauses.start)).all(), (p) => p.readId);
-  const readsByBook = Map.groupBy(db.select().from(reads).orderBy(desc(reads.nth), desc(reads.id)).all(), (r) => r.bookId);
+  const readsByBook = Map.groupBy(db.select().from(reads).where(isNull(reads.deletedAt)).orderBy(desc(reads.nth), desc(reads.id)).all(), (r) => r.bookId);
   const tagsByBook = Map.groupBy(db.select().from(bookTags).orderBy(asc(bookTags.name)).all(), (t) => t.bookId);
-  const membershipsByBook = Map.groupBy(db.select().from(collectionBooks).all(), (m) => m.bookId);
+  const memberships = db
+    .select({ bookId: collectionBooks.bookId, collectionId: collectionBooks.collectionId })
+    .from(collectionBooks)
+    .innerJoin(collections, eq(collections.id, collectionBooks.collectionId))
+    .where(isNull(collections.deletedAt))
+    .all();
+  const membershipsByBook = Map.groupBy(memberships, (m) => m.bookId);
   const seriesNames = new Map(db.select().from(series).all().map((s) => [s.id, s.name]));
 
   return db
     .select()
     .from(books)
+    .where(isNull(books.deletedAt))
     .all()
     .map((row) => {
-      const { sourceKey, coverType, seriesId, seriesNumber, ...fields } = row;
-      const bookReads = (readsByBook.get(row.id) ?? []).map(({ bookId, ...read }) => {
+      const { sourceKey, coverType, seriesId, seriesNumber, deletedAt, ...fields } = row;
+      const bookReads = (readsByBook.get(row.id) ?? []).map(({ bookId, deletedAt, ...read }) => {
         const readSessions = sessionsByRead.get(read.id) ?? [];
         return {
           ...read,
@@ -85,10 +92,10 @@ export function getBook(ctx: Context, id: number) {
   const bookNotes = ctx.db
     .select()
     .from(notes)
+    .where(and(eq(notes.bookId, id), isNull(notes.deletedAt)))
     .orderBy(desc(notes.createdAt))
     .all()
-    .filter((n) => n.bookId === id)
-    .map(({ sourceKey, ...note }) => ({ ...note, bookTitle: book.title }));
+    .map(({ sourceKey, deletedAt, ...note }) => ({ ...note, bookTitle: book.title }));
 
   return {
     ...book,
