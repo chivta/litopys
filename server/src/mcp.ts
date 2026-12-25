@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { Context } from './context.ts';
 import * as input from './inputs.ts';
-import { createBook, updateBook } from './services/books.ts';
+import { createBook, deleteBook, updateBook } from './services/books.ts';
 import { searchCatalog } from './services/catalog.ts';
 import { addToCollection, listCollections } from './services/collections.ts';
 import { setDailyGoal, setYearlyGoal } from './services/goals.ts';
@@ -35,6 +35,15 @@ export function mcpServer(ctx: Context) {
   tool('add_book', 'Add a book to the library', input.newBook, (args) => createBook(ctx, args));
   tool('update_book', "Change a book's details, tags or series", input.bookPatch.extend({ id }), ({ id, ...patch }) =>
     updateBook(ctx, id, patch),
+  );
+  tool(
+    'delete_book',
+    'Permanently delete a book with its cover, reads, sessions and notes. This cannot be undone',
+    z.object({ id }),
+    async (args) => {
+      await deleteBook(ctx, args.id);
+      return { deleted: args.id };
+    },
   );
   tool(
     'start_reading',

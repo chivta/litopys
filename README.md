@@ -39,4 +39,4 @@ claude mcp add --transport http litopys http://127.0.0.1:8095/mcp --header "Auth
 
 With Google sign-in set up, leave out the header and the client opens the sign-in page; its client id is `litopys-mcp`.
 
-Agents can read and edit the library but cannot delete from it.
+Agents can read and edit the library and delete books, but not single notes, reads or collections.

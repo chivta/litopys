@@ -338,11 +338,16 @@ describe('MCP', () => {
     );
 
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(16);
+    expect(tools).toHaveLength(17);
     await client.callTool({ name: 'add_book', arguments: { title: 'From MCP' } });
     const result = await client.callTool({ name: 'search_library', arguments: { q: 'mcp' } });
     const [content] = result.content as { text: string }[];
     expect(JSON.parse(content!.text)).toMatchObject([{ title: 'From MCP', status: 'NOT_STARTED' }]);
+
+    const { id } = JSON.parse(content!.text)[0];
+    const deleted = await client.callTool({ name: 'delete_book', arguments: { id } });
+    expect(deleted.content).toEqual([{ type: 'text', text: JSON.stringify({ deleted: id }) }]);
+    expect((await call('GET', '/books')).body).toEqual([]);
     await client.close();
   });
 });
